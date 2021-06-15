@@ -23,7 +23,7 @@ Account Financial Reports
     :target: https://runbot.odoo-community.org/runbot/91/11.0
     :alt: Try me on Runbot
 
-|badge1| |badge2| |badge3| |badge4| |badge5| 
+|badge1| |badge2| |badge3| |badge4| |badge5|
 
 This module adds a set of financial reports. They are accessible under
 Accounting / Reporting / OCA Reports.
@@ -50,6 +50,11 @@ currency balances are not available.
 Changelog
 =========
 
+11.0.3.0.0 (2020-01-25)
+~~~~~~~~~~~~~~~~~~~~~~~
+
+* Added analytic account and tag support. New engine for printing. Rebuilding all VAT report with new engine.
+
 11.0.2.5.0 (2019-04-26)
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -73,10 +78,10 @@ Changelog
 Bug Tracker
 ===========
 
-Bugs are tracked on `GitHub Issues <https://github.com/OCA/account-financial-reporting/issues>`_.
+Bugs are tracked on `GitHub Issues <https://github.com/rosenvladimirov/account-financial-reporting/issues>`_.
 In case of trouble, please check there if your issue has already been reported.
 If you spotted it first, help us smashing it by providing a detailed and welcomed
-`feedback <https://github.com/OCA/account-financial-reporting/issues/new?body=module:%20account_financial_report%0Aversion:%2011.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
+`feedback <https://github.com/rosenvladimirov/account-financial-reporting/issues/new?body=module:%20account_financial_report%0Aversion:%2011.0%0A%0A**Steps%20to%20reproduce**%0A-%20...%0A%0A**Current%20behavior**%0A%0A**Expected%20behavior**>`_.
 
 Do not contact contributors directly about support or help with technical issues.
 
@@ -86,6 +91,7 @@ Credits
 Authors
 ~~~~~~~
 
+* Rosen Vladimirov BioPrint Ltd
 * Camptocamp SA
 * initOS GmbH
 * redCOR AG
@@ -94,6 +100,7 @@ Authors
 Contributors
 ~~~~~~~~~~~~
 
+* Rosen Vladimirov <vladimirov.rosen@gmail.com>
 * Jordi Ballester <jordi.ballester@eficient.com>
 * Yannick Vaucher <yannick.vaucher@camptocamp.com>
 * Simone Orsi <simone.orsi@abstract.com>
@@ -128,6 +135,6 @@ OCA, or the Odoo Community Association, is a nonprofit organization whose
 mission is to support the collaborative development of Odoo features and
 promote its widespread use.
 
-This module is part of the `OCA/account-financial-reporting <https://github.com/OCA/account-financial-reporting/tree/11.0/account_financial_report>`_ project on GitHub.
+This module is part of the `rosenvladimirov/account-financial-reporting <https://github.com/rosenvladimirov/account-financial-reporting/tree/11.0/account_financial_report>`_ project on GitHub.
 
 You are welcome to contribute. To learn how please visit https://odoo-community.org/page/Contribute.

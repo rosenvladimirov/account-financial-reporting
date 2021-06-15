@@ -6,6 +6,8 @@
 from odoo import api, fields, models
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools import pycompat
+from datetime import datetime, date
+from odoo.tools import DEFAULT_SERVER_DATE_FORMAT
 
 
 class AgedPartnerBalanceWizard(models.TransientModel):
@@ -20,6 +22,7 @@ class AgedPartnerBalanceWizard(models.TransientModel):
         required=False,
         string='Company'
     )
+    fy_date_from = fields.Date('FY Start Date')
     date_at = fields.Date(required=True,
                           default=fields.Date.context_today)
     target_move = fields.Selection([('posted', 'All Posted Entries'),
@@ -38,6 +41,21 @@ class AgedPartnerBalanceWizard(models.TransientModel):
         string='Filter partners',
     )
     show_move_line_details = fields.Boolean()
+
+    @api.onchange('date_at')
+    def onchange_date_at(self):
+        only_fy = self.env['date.range.type'].search([('fiscal_year', '=', True)])
+        if only_fy:
+            fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids), ('date_start', '>=', self.date_at), ('date_end', '<=', self.date_at)])
+        else:
+            fy_date_from = False
+        if fy_date_from:
+            self.fy_date_from = fy_date_from.date_start
+        elif not fy_date_from and self.date_at:
+            epoch_year = datetime.strptime(self.date_at, DEFAULT_SERVER_DATE_FORMAT).year
+            year_start = date(epoch_year, 1, 1)
+            fy_date_start = year_start.strftime(DEFAULT_SERVER_DATE_FORMAT)
+            self.fy_date_from = fy_date_start
 
     @api.onchange('company_id')
     def onchange_company_id(self):
@@ -111,7 +129,9 @@ class AgedPartnerBalanceWizard(models.TransientModel):
 
     def _prepare_report_aged_partner_balance(self):
         self.ensure_one()
+        self.onchange_date_at()
         return {
+            'fy_date_from': self.fy_date_from,
             'date_at': self.date_at,
             'only_posted_moves': self.target_move == 'posted',
             'company_id': self.company_id.id,

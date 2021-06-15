@@ -103,8 +103,6 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
         if self.static_template_id and self.static_template_id.use:
             property_data_id = self.env['product.properties.static'].create({'comment_template_id': self.static_template_id.id})
             self.product_prop_static_id = property_data_id
-            #vals = self.env['product.properties.static'].static_property_data(self, {}, property_data={'comment_template_id': self.static_template_id.id})
-            #_logger.info("VALS %s:%s:%s" % (property_data_id, self.product_prop_static_id, self.static_template_id))
             self.static_note = self.static_template_id.get_value(field_name='text')
 
     @api.multi
@@ -150,6 +148,8 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
     @api.model_cr
     def _transient_clean_rows_older_than(self, seconds):
         assert self._transient, "Model %s is not transient, it cannot be vacuumed!" % self._name
+        print_properties = False
+        print_properties_wizards = False
         # Never delete rows used in last 5 minutes
         seconds = max(seconds, 300)
         query = ("SELECT id FROM " + self._table + " WHERE"
@@ -161,13 +161,16 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
         if self._table == 'customer.outstanding.statement.wizard':
             for line in self.sudo().browse(ids):
                 print_properties = self.env['product.properties.static'].searsh([('object_id', '=', '%s,%s' % (self._name, line.id))])
+                print_properties_wizards = self.env['product.properties.print.wizard'].search([('outstanding_id', '=', line.id)])
             if print_properties:
                 print_properties.unlink()
+            if print_properties_wizards:
+                print_properties_wizards.unlink()
         self.sudo().browse(ids).unlink()
 
     @api.model
-    def default_get(self, fieldss):
-        res = super(CustomerOutstandingStatementWizard, self).default_get(fieldss)
+    def default_get(self, fields_list):
+        res = super(CustomerOutstandingStatementWizard, self).default_get(fields_list)
         user = self.env.user
         ids = []
         if user.id == SUPERUSER_ID:
@@ -222,7 +225,10 @@ class ProductPropertiesPrintWizard(models.TransientModel):
     def get_print_static_properties(self):
         return [x.static_field for x in self if x.static_field and x.print]
 
-    def set_all_print_properties(self, res, lines, mode=['standard']):
+    def set_all_print_properties(self, res, lines, mode=None):
+        if mode is None:
+            mode = ['standard']
+
         def add_exluded(x, ids):
             ids.update([x])
             return x

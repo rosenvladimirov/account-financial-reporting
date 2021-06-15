@@ -4,10 +4,11 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 {
     'name': 'Account Financial Reports',
-    'version': '11.0.2.8.0',
+    'version': '11.0.3.0.0',
     'category': 'Reporting',
     'summary': 'OCA Financial Reports',
     'author': 'Rosen Vladimirov,'
+              'BioPrint Ltd.,'
               'dXFactory Ltd.,'
               'Camptocamp SA,'
               'initOS GmbH,'

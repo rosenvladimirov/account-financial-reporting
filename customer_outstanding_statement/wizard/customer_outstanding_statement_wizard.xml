@@ -31,6 +31,11 @@
                 <group name="dates">
                     <field name="date_end"/>
                 </group>
+                <group>
+                    <field name="d_account_invoice_ids" invisible="1"/>
+                    <label for="account_invoice_ids"/>
+                    <field name="account_invoice_ids" widget="many2many_tags" nolabel="1" domain="[('id', 'in', d_account_invoice_ids)]"/>
+                </group>
                 <notebook>
                     <page name="info" string="General info">
                         <group>

@@ -5,6 +5,7 @@
 # from lxml import etree, html
 from datetime import datetime, timedelta
 
+from dateutil import relativedelta
 import babel
 from odoo.tools.misc import DEFAULT_SERVER_DATE_FORMAT
 from odoo import api, fields, models, tools, _
@@ -410,7 +411,13 @@ class CustomerOutstandingStatement(models.AbstractModel):
                 variables['Date_end'] = locals_dict['Date_end']
             if locals_dict.get('Date'):
                 variables['Date'] = locals_dict['Date']
-
+            for k, v in locals_dict.items():
+                if k.find('date_start') != -1 or k.find('date_end') != -1:
+                    format_date = locals_dict['format_date']
+                    k_old = k
+                    k = '_'.join([x.capitalize() for x in k.split('_')])
+                    # _logger.info("COMPLETE MESSAGE %s=%s" % (k, format_date(v)))
+                    variables[k] = format_date(v)
             if locals_dict.get('Partner'):
                 variables['Partner'] = locals_dict['Partner']
                 del locals_dict['Partner']
@@ -476,6 +483,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
         show_lines = data['show_lines']
         use_digital_sign = data['use_digital_sign']
         issue_user_id = data['issue_user_id']
+        account_invoice_ids = data['account_invoice_ids']
 
         buckets_to_display = {}
         lines_to_display, amount_due = {}, {}
@@ -485,6 +493,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
         any_invoice = False
         any_sale = False
         any_picking = False
+
         lines = self._get_account_display_lines(
             company_id, partner_ids, date_end, account_type)
 
@@ -516,6 +525,16 @@ class CustomerOutstandingStatement(models.AbstractModel):
                 line['invoice_id'] = move_line.line_ids and move_line.with_context(lang=self.env['res.partner'].browse(partner_id).lang).line_ids[0].invoice_id or False
                 # if line['invoice_id']:
                 #     _logger.info('INVOICE-MOVE %s:%s' % (move_line, line['invoice_id']))
+                if isinstance(account_invoice_ids, (list)):
+                    if line['invoice_id']:
+                        filter_invoices = line['invoice_id'].id in account_invoice_ids
+                    else:
+                        filter_invoices = True
+                else:
+                    filter_invoices = account_invoice_ids
+                if not filter_invoices:
+                    line['invoice_id'] = False
+
                 if line['invoice_id']:
                     any_invoice = True
                     if len(line['invoice_id'].picking_ids.ids) > 0:
@@ -550,13 +569,25 @@ class CustomerOutstandingStatement(models.AbstractModel):
         product_prop_static = self.env['product.properties.static'].browse([product_prop_static_id])
         print_properties = self.env['product.properties.print.wizard'].browse(print_properties)
         user_print = self.env['hr.employee'].browse(issue_user_id)
+        lines_to_display_final = {}
+        # Finally filtered only without 0 balance
+        # Need to add boolean to use full list or skipped by open balance
+        if use_detailed:
+            for partner, line_to_filter_partner in lines_to_display.items():
+                lines_to_display_final[partner] = {}
+                for curr, line_to_filter_curr in line_to_filter_partner.items():
+                    if curr not in lines_to_display_final[partner]:
+                        lines_to_display_final[partner][curr] = []
+                    for line_to_filter_end in line_to_filter_curr:
+                        if line_to_filter_end['open_amount'] != 0:
+                            lines_to_display_final[partner][curr].append(line_to_filter_end)
         # _logger.info("PROPERTIES %s:%s:%s:%s" % (data, product_prop_static, print_properties, static_template_id))
-        return {
+        values = {
             'doc_ids': partner_ids,
             'doc_model': 'res.partner',
             'docs': self.env['res.partner'].browse(partner_ids),
             'Amount_Due': amount_due,
-            'Lines': lines_to_display,
+            'Lines': show_lines and lines_to_display or lines_to_display_final,
             'Buckets': buckets_to_display,
             'Currencies': currency_to_display,
             'Show_Buckets': data['show_aging_buckets'],
@@ -589,3 +620,5 @@ class CustomerOutstandingStatement(models.AbstractModel):
             'format_amount': lambda amount, currency, context=self._context: format_amount(self.env, amount, currency),
             # 'to_html': self.env['ir.qweb.field.html'].value_to_html,
         }
+        # _logger.info("VALUES %s" % values)
+        return values

@@ -158,6 +158,20 @@ class AccountTagReportCompute(models.TransientModel):
         else:
             return self._get_default_qweb().with_context(context).report_action(self)
 
+    def _get_default_qweb(self):
+        report_name = 'account_financial_report.report_account_analytic_tag_report_qweb'
+        report_type = 'qweb'
+        return self.env['ir.actions.report'].search(
+                [('report_name', '=', report_name),
+                 ('report_type', '=', report_type)], limit=1)
+
+    def _get_default_xlsx(self):
+        report_name = 'a_f_r.report_account_analytic_tag_report_xlsx'
+        report_type = 'xlsx'
+        return self.env['ir.actions.report'].search(
+                [('report_name', '=', report_name),
+                 ('report_type', '=', report_type)], limit=1)
+
     def _get_html(self):
         context = dict(self.env.context)
         rcontext = context.get('rcontext') and context['rcontext'] or {}
@@ -166,18 +180,7 @@ class AccountTagReportCompute(models.TransientModel):
         #_logger.info("REPORT %s:%s" % (context, report))
         if report:
             rcontext['o'] = report
-            if context.get('based_on') and context['based_on'] == 'vattaxtags':
-                result['html'] = self.env.ref(
-                    'account_financial_report.report_vat_report_vies_vies').render(
-                        rcontext)
-            elif context.get('based_on') and context['based_on'] == 'tax':
-                result['html'] = self.env.ref(
-                    'account_financial_report.report_vat_report_base_tax_tax').render(
-                        rcontext)
-            else:
-                result['html'] = self.env.ref(
-                    'account_financial_report.report_vat_report').render(
-                        rcontext)
+            result['html'] = self.env.ref('account_financial_report.report_account_analytic_tag_report').render(rcontext)
         return result
 
     @api.model
@@ -195,6 +198,7 @@ class AccountTagReportCompute(models.TransientModel):
         self.ensure_one()
         # Compute report data
         if self.based_on == 'analytictags' or self._context.get('on_analytictags'):
+            self._inject_empty_analityctags_values()
             self._inject_analityctags_values()
             #if self.group_by_period in ['ym', 'yq', 'yqm']:
             #    self._inject_account_accounttags_values()
@@ -203,7 +207,7 @@ class AccountTagReportCompute(models.TransientModel):
         # Refresh cache because all data are computed with SQL requests
         self.refresh()
 
-        def _inject_empty_analityctags_values(self):
+    def _inject_empty_analityctags_values(self):
             query_inject_analityctags = """
 WITH
     accountanalytictags AS

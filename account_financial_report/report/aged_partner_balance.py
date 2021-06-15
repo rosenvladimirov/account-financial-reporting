@@ -21,6 +21,7 @@ class AgedPartnerBalanceReport(models.TransientModel):
     _inherit = 'account_financial_report_abstract'
 
     # Filters fields, used for data computation
+    fy_date_from = fields.Date()
     date_at = fields.Date()
     only_posted_moves = fields.Boolean()
     company_id = fields.Many2one(comodel_name='res.company')
@@ -216,6 +217,7 @@ class AgedPartnerBalanceReportCompute(models.TransientModel):
     def _prepare_report_open_items(self):
         self.ensure_one()
         return {
+            'fy_date_from': self.fy_date_from,
             'date_at': self.date_at,
             'only_posted_moves': self.only_posted_moves,
             'company_id': self.company_id.id,

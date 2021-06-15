@@ -182,8 +182,8 @@ class JournalLedgerReportWizard(models.TransientModel):
         return report.print_report(report_type)
 
     @api.model
-    def default_get(self, fields):
-        res = super(JournalLedgerReportWizard, self).default_get(fields)
+    def default_get(self, fields_list):
+        res = super(JournalLedgerReportWizard, self).default_get(fields_list)
         res.update({
                 'move_target': 'all',
                 'sort_option': 'move_name',

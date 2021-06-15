@@ -20,6 +20,9 @@
         <field name="model">account.account.tag</field>
         <field name="inherit_id" ref="account_tag_menu.account_tag_view_form" />
         <field name="arch" type="xml">
+            <field name="name" position="after">
+                 <field name="type_taxes" attrs="{'invisible': [('applicability', '!=', 'taxes')]}"/>
+            </field>
             <xpath expr="//notebook" position="inside">
                 <page string="Reports configuration" name="reports">
                     <group>

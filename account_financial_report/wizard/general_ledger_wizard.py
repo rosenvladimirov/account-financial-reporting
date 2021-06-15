@@ -269,8 +269,8 @@ class GeneralLedgerReportWizard(models.TransientModel):
         return report.print_report(report_type)
 
     @api.model
-    def default_get(self, fields):
-        res = super(GeneralLedgerReportWizard, self).default_get(fields)
+    def default_get(self, fields_list):
+        res = super(GeneralLedgerReportWizard, self).default_get(fields_list)
         res.update({
                 'centralize': True,
                 'target_move': 'all',

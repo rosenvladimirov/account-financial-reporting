@@ -4,7 +4,7 @@
 
 {
     'name': 'Partner Outstanding Statement',
-    'version': '11.0.3.0.0',
+    'version': '11.0.4.0.0',
     'category': 'Accounting & Finance',
     'summary': 'OCA Financial Reports',
     'author': "RosenVladimirov (BioPrint Ltd.), Eficent, Odoo Community Association (OCA)",

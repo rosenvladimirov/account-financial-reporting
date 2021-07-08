@@ -26,7 +26,8 @@
                 <div class="row mt8">
                     <div class="col-xs-5 col-xs-offset-7 pull-right" style="margin-right: 15px;" id="informations">
                         <strong>То company:</strong>
-                        <div t-esc="o" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;, &quot;phone&quot;], &quot;no_marker&quot;: True, &quot;phone_icons&quot;: True}"/>
+                        <div t-esc="o"
+                             t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
                         <div t-if="o.vat"><t t-esc="o.country_id.vat_label or 'TIN'"/>: <span t-field="o.vat"/></div>
                     </div>
                 </div>
@@ -34,7 +35,7 @@
                     <div class="row">
                         <div class="col-xs-12">
                             <t t-if="static_note">
-                                <strong><t t-raw="compute_msg(product_prop_static.comment_template_id.with_context(lang=o.lang).text, {'Partner': o, 'Date': Date[o.id], 'Date_end': Date_end[o.id], 'Show_Buckets': Show_Buckets, 'Show_Lines': Show_Lines, 'format_date': format_date, 'Patient_Surgery_date_start': patient_surgery_date_start, 'Patient_Surgery_date_end': patient_surgery_date_end, 'Company_Currency': Company_Currency, 'format_amount': format_amount, 'Currencies': Currencies[o.id], 'Amount_Due': Amount_Due[o.id]})"/></strong>
+                                <strong><t t-raw="compute_msg(product_prop_static.comment_template_id.with_context(lang=o.lang).text, {'Partner': o, 'Date': Date[o.id], 'Date_end': Date_end[o.id], 'Show_Buckets': Show_Buckets, 'Show_Lines': Show_Lines, 'Company_Currency': Company_Currency, 'format_amount': format_amount, 'format_date': format_date, 'Patient_Surgery_Date_Start': patient_surgery_date_start, 'Patient_Surgery_Date_End': patient_surgery_date_end, 'Currencies': Currencies[o.id], 'Amount_Due': Amount_Due[o.id]})"/></strong>
                             </t>
                             <t t-else="">
                                 <strong><span t-field="res_company.with_context(lang=o.lang).overdue_msg"/></strong>
@@ -72,49 +73,52 @@
                                             <th name="bal" class="amount" t-if="use_detailed">Balance</th>
                                         </tr>
                                     </thead>
-                                    <t t-foreach="Lines[o.id][currency]" t-as="sline">
+                                    <t t-foreach="Lines[o.id][currency]" t-as="sline" >
                                         <tr name="rows" t-att-class="'statement-blocked' if sline['blocked'] else ''">
-                                            <td name="lref" t-if="use_detailed" style="border-color: #00447a;">
-                                                <span style="font-weight: 400;" t-esc="sline['move_id']"/>
+                                            <td name="lref" class="statement-border-color" t-if="use_detailed">
+                                                <span t-esc="sline['move_id']"/>
                                             </td>
-                                            <td name="ldate" t-if="use_detailed" style="border-color: #00447a;">
+                                            <td name="ldate" class="statement-border-color" t-if="use_detailed">
                                                 <span t-esc="sline['date']"/>
                                             </td>
-                                            <td name="ldue" t-if="use_detailed" style="border-color: #00447a;">
+                                            <td name="ldue" class="statement-border-color" t-if="use_detailed">
                                                 <span t-esc="sline['date_maturity']"/>
                                             </td>
-                                            <td name="ldesc" style="border-color: #00447a;">
+                                            <td name="ldesc" class="statement-border-color">
                                                 <t t-if="sline['name'] != '/'">
                                                     <t t-if="not sline['ref']">
-                                                        <span style="font-weight: 400;" t-esc="sline['name']"/>
+                                                        <span t-esc="sline['name']"/>
                                                     </t>
                                                     <t t-if="sline['ref'] and sline['name']">
                                                         <t t-if="sline['name'] not in sline['ref']">
-                                                            <span style="font-weight: 400;" t-esc="sline['name']"/>
+                                                            <span t-esc="sline['name']"/>
                                                         </t>
                                                         <t t-if="sline['ref'] not in sline['name']">
-                                                            <span style="font-weight: 400;" t-esc="sline['ref']"/>
+                                                            <span t-esc="sline['ref']"/>
                                                         </t>
                                                     </t>
                                                 </t>
                                                 <t t-if="sline['name'] == '/'">
-                                                    <span style="font-weight: 400;" t-esc="sline['ref']"/>
+                                                    <span t-esc="sline['ref']"/>
                                                 </t>
                                                 <t t-if="not use_detailed">
                                                     <span t-esc="sline['date']"/>
                                                 </t>
                                             </td>
-                                            <td name="linvoicedetail" t-if="use_invoice_detail" style="border-color: #00447a;">
+                                            <td name="linvoicedetail" class="statement-border-color" t-if="use_invoice_detail">
                                                 <t t-call="customer_outstanding_statement.invoice_detail_description"/>
                                             </td>
-                                            <td name="loramount" class="amount" style="border-color: #00447a;">
-                                                <span t-esc="sline['amount']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                            <td name="loramount" class="amount statement-border-color">
+                                                <span t-esc="sline['amount']"
+                                                      t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                             </td>
-                                            <td name="lopamount" class="amount" t-if="use_detailed" style="border-color: #00447a;">
-                                                <span t-esc="sline['open_amount']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                            <td name="lopamount" class="amount statement-border-color" t-if="use_detailed">
+                                                <span t-esc="sline['open_amount']"
+                                                      t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                             </td>
-                                            <td name="lbal" class="amount" t-if="use_detailed" style="border-color: #00447a;">
-                                                <span t-esc="sline['balance']" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                            <td name="lbal" class="amount statement-border-color" t-if="use_detailed">
+                                                <span t-esc="sline['balance']"
+                                                      t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                             </td>
                                         </tr>
                                     </t>
@@ -122,14 +126,15 @@
                                         <td t-if="use_detailed"/>
                                         <td t-if="use_detailed">
                                             <span t-esc="Date_end[o.id]"/>
+                                            <span>Ending Balance</span>
                                         </td>
                                         <td t-if="use_detailed"/>
                                         <td class="amount" t-if="not use_detailed">
                                             <span t-esc="Date_end[o.id]"/>
-                                            <span>Ending Balance</span>
                                         </td>
                                         <td class="amount">
-                                            <span t-esc="Amount_Due[o.id][currency]" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                            <span t-esc="Amount_Due[o.id][currency]"
+                                                  t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                         </td>
                                     </tr>
                                     </table>
@@ -162,25 +167,32 @@
                                         <tbody>
                                             <tr>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('current', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('current', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('b_1_30', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('b_1_30', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('b_30_60', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('b_30_60', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('b_60_90', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('b_60_90', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('b_90_120', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('b_90_120', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('b_over_120', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('b_over_120', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                                 <td class="amount">
-                                                    <span t-esc="buckets.get('balance', 0.0)" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                                    <span t-esc="buckets.get('balance', 0.0)"
+                                                          t-options="{'widget': 'monetary', 'display_currency': currency}"/>
                                                 </td>
                                             </tr>
                                         </tbody>

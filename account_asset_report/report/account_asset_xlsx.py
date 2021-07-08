@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import models, fields, api, _
+import logging
+
+_logger = logging.getLogger(__name__)
+
+
+class AssetReportXslx(models.AbstractModel):
+    _name = 'report.a_f_r.account_asset_xlsx'
+    _inherit = 'report.account_financial_report.abstract_report_xlsx'
+
+    def _get_report_name(self, report):
+        report_name = _('Accounting depreciation plan')
+        return self._get_report_complete_name(report, report_name)
+
+    def _get_report_columns(self, report):
+        res = {
+            0: {'header': _('Description'), 'field': 'asset_id', 'type': 'many2one', 'width': 35},
+            1: {'header': _('Commissioning'), 'field': 'date_start', 'width': 10},
+            2: {'header': _('Depreciation Base'), 'field': 'depreciation_base', 'type': 'amount', 'width': 16},
+            3: {'header': _('Depreciated Value on Begin of year'), 'field': 'depreciation_begin', 'type': 'amount', 'width': 16}
+        }
+        index = len(res)
+        for inx, line in enumerate(report._get_periods(type='depreciation')):
+            month = index - 2
+            res[index] = {'header': _('Month %s' % month), 'field': line, 'type': 'amount', 'width': 16}
+            index += 1
+        _logger.info("RES %s" % res)
+        return res
+
+    def _generate_report_content(self, workbook, report):
+        groups = report.asset_group_ids
+
+        if report.type_report in ['depreciation', 'boot']:
+            groups = report.asset_group_ids
+        elif report.type_report == 'tax':
+            groups = report.asset_bg_group_ids
+
+        for asset in groups:
+            assset_views = asset.asset_id.name and asset.asset_id.name or _('Unknown')
+            # _logger.info("LINE %s" % asset.asset_id and asset.asset_id.name and asset.asset_id.name or 'Unknown' or 'Unknown')
+            self.write_array_title(assset_views)
+            for depreciation in asset.child_ids:
+                # _logger.info("LINE %s:%s" % (depreciation.asset_id.name, depreciation.date_start))
+                self.write_line(depreciation)
+                if report.compare or report.type_report == 'boot':
+                    self.write_line(depreciation.depreciation_report)
+
+    def _get_report_filters(self, report):
+        return [
+            [_('Period at filter'), report.date_range_id.name],
+            [_('Target type depreciation'), report.type_report],
+        ]
+
+    def _get_col_count_filter_name(self):
+        return 2
+
+    def _get_col_count_filter_value(self):
+        return 2

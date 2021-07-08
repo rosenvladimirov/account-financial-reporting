@@ -104,7 +104,7 @@ var report_backend = Widget.extend(ControlPanelMixin, {
     },
     renderButtons: function(buttons) {
         var self = this;
-        console.log("BUTTONS RENDER", this.buttons, buttons);
+        // console.log("BUTTONS RENDER", this.buttons, buttons);
         this.$buttons = $(QWeb.render("accountFinancialReporting.buttons", {buttons: this.buttons}));
 
         // bind actions

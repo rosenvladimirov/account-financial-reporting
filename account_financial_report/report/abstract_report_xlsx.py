@@ -205,6 +205,10 @@ class AbstractReportXslx(models.AbstractModel):
                     #_logger.info("VALUE_NAME many2one %s:%s:%s" % (value_name, lang_line_object, res_id))
                     if value_name:
                         value = value_name
+                elif 'display_name' in line_object._fields:
+                    value = value.display_name
+                else:
+                    value = value.name
                 self.sheet.write_string(
                     self.row_pos, col_pos, value or '', self.format_right)
             elif cell_type == 'string':

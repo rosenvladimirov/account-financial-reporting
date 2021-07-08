@@ -65,6 +65,8 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
     category_print_properties = fields.Many2one('product.properties.print.category', 'Default Print properties category')
     use_partner = fields.Boolean('Use partner properties')
     empty_properties = fields.Boolean('Remove all old properties')
+    d_account_invoice_ids = fields.One2many('account.invoice', string='Default Account invoices', compute='_compute_d_account_invoice_ids')
+    account_invoice_ids = fields.Many2many('account.invoice', string='Account invoices')
 
     @api.multi
     def _compute_represent_user_ids(self):
@@ -87,6 +89,54 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
     #     for record in self:
     #         record._compute_represent_user_ids()
 
+    @api.model
+    def _get_compute_domain_account_invoice_ids(self, partner, date_end, account_type):
+        if account_type == 'receivable':
+            type = ['out_invoice', 'out_refund']
+        elif account_type == 'payable':
+            type = ['in_invoice', 'in_refund']
+        else:
+            type = ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']
+        domain = [('type', 'in', type),
+                ('partner_id', 'child_of', partner.id)]
+        if date:
+            domain += [('date_invoice', '<=', date_end)]
+        return domain
+
+    @api.model
+    def _default_compute_d_account_invoice_ids(self):
+        partners = self.env['res.partner'].browse(self._context['active_ids'])
+        invoices = self.env['account.invoice']
+
+        for partner in partners:
+            if self.date_end:
+                date_end = self.date_end
+            else:
+                date_end = fields.Date.today()
+
+            if self.account_type:
+                account_type = self.account_type
+            else:
+                account_type = 'receivable'
+
+            domain = self._get_compute_domain_account_invoice_ids(partner, date_end, account_type)
+            _logger.info("INVOICE DOMAIN %s" % domain)
+            invoices |= self.env['account.invoice'].search(domain)
+        return invoices
+
+    @api.multi
+    def _compute_d_account_invoice_ids(self):
+        for record in self:
+            if record.date_end and self._context.get('active_ids'):
+                d_account_invoice_ids = record._default_compute_d_account_invoice_ids()
+                _logger.info("INVOICES %s" % d_account_invoice_ids)
+                record.d_account_invoice_ids = d_account_invoice_ids
+
+    # @api.onchange('date_end')
+    # def _onchange_date_end(self):
+    #     for record in self:
+    #         record._compute_d_account_invoice_ids()
+
     @api.onchange('category_print_properties', 'use_partner', 'empty_properties')
     def _onchange_category_print_properties(self):
         for record in self:
@@ -103,6 +153,8 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
         if self.static_template_id and self.static_template_id.use:
             property_data_id = self.env['product.properties.static'].create({'comment_template_id': self.static_template_id.id})
             self.product_prop_static_id = property_data_id
+            #vals = self.env['product.properties.static'].static_property_data(self, {}, property_data={'comment_template_id': self.static_template_id.id})
+            #_logger.info("VALS %s:%s:%s" % (property_data_id, self.product_prop_static_id, self.static_template_id))
             self.static_note = self.static_template_id.get_value(field_name='text')
 
     @api.multi
@@ -135,6 +187,7 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
             'show_lines': self.show_lines,
             'use_digital_sign': self.use_digital_sign,
             'issue_user_id': self.issue_user_id and self.issue_user_id.id or False,
+            'account_invoice_ids': self.account_invoice_ids and self.account_invoice_ids.ids or True,
         }
 
     def _export(self):
@@ -169,8 +222,8 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
         self.sudo().browse(ids).unlink()
 
     @api.model
-    def default_get(self, fields_list):
-        res = super(CustomerOutstandingStatementWizard, self).default_get(fields_list)
+    def default_get(self, fieldss):
+        res = super(CustomerOutstandingStatementWizard, self).default_get(fieldss)
         user = self.env.user
         ids = []
         if user.id == SUPERUSER_ID:
@@ -192,6 +245,7 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
             'show_lines': True,
             'use_product_properties': 'description',
             'represent_user_ids': [(6, False, ids)],
+            'd_account_invoice_ids': [(6, False, self._default_compute_d_account_invoice_ids().ids)],
         })
         return res
 

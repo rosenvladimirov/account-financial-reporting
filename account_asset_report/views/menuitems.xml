@@ -5,7 +5,7 @@
         name="Account Asset"
         parent="account_financial_report.menu_oca_reports"
         action="account_financial_report.account_asset_report_wizard"
-        groups="base.group_erp_manager"
         sequence="500"
+        groups="account.group_account_manager,account.group_account_user"
         />
 </odoo>

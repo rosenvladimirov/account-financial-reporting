@@ -65,7 +65,7 @@
                                 <field name="print_sets"/>
                                 <field name="print_lots"/>
                                 <field name="product_prop_static_id" invisible="1"/>
-                                <field name="static_template_id" context="{'default_position': 'prints'}"/>
+                                <field name="static_template_id" domain="[('company_id', '=', company_id)]" context="{'default_position': 'prints'}"/>
                                 <field name="represent_user_ids" widget="many2many_tags" invisible="0" force_save="1"/>
                                 <field name="use_digital_sign"/>
                                 <field name="issue_user_id" domain="[('id', 'in', represent_user_ids)]"/>

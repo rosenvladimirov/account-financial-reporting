@@ -21,6 +21,7 @@ var accountFinancialReportWidget = Widget.extend({
     boundLink: function(e) {
         var res_model = $(e.target).data('res-model');
         var res_id = $(e.target).data('active-id');
+        console.log("ACTION", res_model, res_id, $(e.target));
         return this.do_action({
             type: 'ir.actions.act_window',
             res_model: res_model,

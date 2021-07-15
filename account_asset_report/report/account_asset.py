@@ -34,8 +34,19 @@ class ReportAccountAsset(models.TransientModel):
         string='Type report',
         default='depreciation',
     )
+    type_group = fields.Selection([
+        ('tax', 'Tax profile'),
+        ('depreciation', 'Depreciation profile'),
+        ('none', 'Without grouping'),
+    ],
+        string='Group By',
+        default='none',
+    )
     compare = fields.Boolean(
         string='Compare depreciation board'
+    )
+    threshold = fields.Boolean(
+        string='Show only on up the threshold'
     )
     asset_detail_ids = fields.One2many(
         comodel_name='report_account_asset_detail',
@@ -51,6 +62,14 @@ class ReportAccountAsset(models.TransientModel):
     )
     asset_bg_detail_ids = fields.One2many(
         comodel_name='report_account_asset_bg_detail',
+        inverse_name='report_id'
+    )
+    asset_category_ids = fields.One2many(
+        comodel_name='report_account_asset_profile',
+        inverse_name='report_id'
+    )
+    asset_bg_category_ids = fields.One2many(
+        comodel_name='report_account_asset_bg_profile',
         inverse_name='report_id'
     )
     company_id = fields.Many2one(
@@ -112,12 +131,16 @@ class ReportAccountAsset(models.TransientModel):
     def compute_data_for_report(self):
         self.ensure_one()
         self._inject_depreciation_detail()
-        self._inject_depreciation_group()
         self._inject_depreciation_bg_detail()
+
+        self._inject_depreciation_group()
         self._inject_depreciation_bg_group()
+
+        self._inject_category_group()
+        self._inject_category_bg_group()
         self.invalidate_cache()
 
-    def _get_periods(self, line=False, type=None):
+    def _get_periods(self, line=False, type=None, value=False):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
         if type == 'depreciation':
             if line:
@@ -125,6 +148,12 @@ class ReportAccountAsset(models.TransientModel):
             return ["depreciation%s" % x.month for x in date_range]
         elif type == 'month':
             return ['%s' % x.month for x in date_range]
+        elif type == 'sum':
+            if line:
+                sum_value = [getattr(line, "depreciation%s" % x.month) for x in date_range]
+                # _logger.info("SUM %s:%s" % (value, sum_value))
+                return [value[inx]+line for inx, line in enumerate(sum_value)]
+            return [0.0]*len(date_range)
         return ["%s" % x.strftime('%Y-%m-%d')[:10].replace('-','') for x in date_range]
 
     def _inject_depreciation_detail(self):
@@ -137,8 +166,8 @@ class ReportAccountAsset(models.TransientModel):
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %%s AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 INSERT INTO report_account_asset_detail
-    (report_id, create_uid, create_date, company_id, asset_id, parent_id, %s)
-SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, %s
+    (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, %s)
+SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
@@ -155,10 +184,12 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_detail_ids:
+            line.threshold = line.profile_id.method_time == 'number' and line.profile_id.method_number == 1
             line.depreciation_base = line.asset_id.depreciation_base
             line.depreciation_begin = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_begin_depreciated
             line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
-            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_to))).value_begin_depreciated
+            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).fy_value_depreciated
+            line.residual = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_residual
 
     def _inject_depreciation_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -168,7 +199,7 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     FROM account_asset_line asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE acc.company_id = %%s AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+    WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 INSERT INTO report_account_asset_group
     (report_id, create_uid, create_date, company_id, asset_id, %s)
 SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
@@ -190,10 +221,51 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_group_ids:
             line.child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
+            if self.threshold:
+                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id and not r.threshold)
             line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
             line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
             line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
             line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
+
+    def _inject_category_group(self):
+        date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+        query_inject_depreciation = \
+            """WITH depreciation AS
+            (SELECT * FROM crosstab($$SELECT asset.asset_id, regexp_replace(asset.line_date::varchar, '[^0-9\\.]+', '', 'g') AS period, asset.amount
+                FROM account_asset_line asset
+                INNER JOIN account_asset AS acc
+                    ON asset.asset_id = acc.id
+                WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+            INSERT INTO report_account_asset_profile
+                (report_id, create_uid, create_date, company_id, profile_id, %s)
+            SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.profile_id, %s
+                FROM depreciation asset
+                INNER JOIN account_asset AS acc
+                    ON asset.asset_id = acc.id
+                GROUP BY acc.profile_id
+                ORDER BY acc.profile_id;""" % (
+                ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
+                ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
+                "asset_id int, %s" % ",".join(['"depreciation%s" float' % x.month for x in date_range]),
+                ", ".join(['depreciation%s' % x.month for x in date_range]),
+                "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
+        query_inject_depreciation_params = (
+            self.company_id.id, self.id, self.env.uid, self.company_id.id,
+        )
+        # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
+        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        for line in self.asset_category_ids:
+            line.child_ids = self.asset_detail_ids.filtered(lambda r: r.profile_id == line.profile_id)
+            if self.threshold:
+                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.profile_id == line.profile_id and not r.threshold)
+            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
+            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
+            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
+            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
 
     def _inject_depreciation_bg_detail(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -205,8 +277,8 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %%s AND (asset.type = 'depreciate' OR asset.type = 'storno') AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 INSERT INTO report_account_asset_bg_detail
-    (report_id, create_uid, create_date, company_id, asset_id, parent_id, %s)
-SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, %s
+    (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, %s)
+SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.tax_profile_id, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
@@ -223,10 +295,12 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_bg_detail_ids:
+            line.threshold = line.asset_id.method_tax_time == 'percentage' and line.asset_id.fiscal_method_percentage == 0.0
             line.depreciation_base = line.asset_id.depreciation_base - line.asset_id.fiscal_correction_value
             line.depreciation_begin = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_value_begin_depreciated
             line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
-            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_to))).tax_value_begin_depreciated
+            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_fy_value_depreciated
+            line.residual = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_value_residual
 
     def _inject_depreciation_bg_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -258,10 +332,49 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_bg_group_ids:
             line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
+            if self.threshold:
+                line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id and not r.threshold)
             line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
             line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
             line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
             line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
+
+    def _inject_category_bg_group(self):
+        date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+        query_inject_depreciation = \
+"""WITH depreciation AS
+(SELECT * FROM crosstab($$SELECT asset.asset_id, regexp_replace(asset.line_date::varchar, '[^0-9\\.]+', '', 'g') AS period, asset.amount
+    FROM account_bg_asset_line asset
+    INNER JOIN account_asset AS acc
+        ON asset.asset_id = acc.id
+    WHERE acc.company_id = %%s AND (asset.type = 'depreciate' OR asset.type = 'storno') AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+INSERT INTO report_account_asset_bg_profile
+    (report_id, create_uid, create_date, company_id, profile_id, %s)
+SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.tax_profile_id, %s
+    FROM depreciation asset
+    INNER JOIN account_asset AS acc
+        ON asset.asset_id = acc.id
+    GROUP BY acc.tax_profile_id
+    ORDER BY acc.tax_profile_id;""" % (
+    ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
+    ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
+    "asset_id int, %s" % ",".join(['"depreciation%s" float' % x.month for x in date_range]),
+    ", ".join(['depreciation%s' % x.month for x in date_range]),
+    "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
+        query_inject_depreciation_params = (
+            self.company_id.id, self.id, self.env.uid, self.company_id.id,
+            )
+        # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
+        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        for line in self.asset_bg_category_ids:
+            line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.profile_id == line.profile_id)
+            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
+            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
+            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
+            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
 
 
 class ReportAccountAssetDetail(models.TransientModel):
@@ -288,6 +401,11 @@ class ReportAccountAssetDetail(models.TransientModel):
         string='Parent Asset Report',
         ondelete='cascade',
         index=True)
+    report_category_id = fields.Many2one(
+        comodel_name='report_account_asset_profile',
+        string='Parent Asset Profile Report',
+        ondelete='cascade',
+        index=True)
     company_id = fields.Many2one(
         comodel_name='res.company',
         string='Company'
@@ -297,11 +415,17 @@ class ReportAccountAssetDetail(models.TransientModel):
         compute='_compute_account_asset_bg_detail',
         string='Depreciation report'
     )
+    profile_id = fields.Many2one(
+        comodel_name='account.asset.profile',
+        string='Asset Profile',
+    )
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
+    threshold = fields.Boolean()
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -348,6 +472,48 @@ class ReportAccountAssetGroup(models.TransientModel):
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
+    depreciation1 = fields.Float(digits=(16, 2))
+    depreciation2 = fields.Float(digits=(16, 2))
+    depreciation3 = fields.Float(digits=(16, 2))
+    depreciation4 = fields.Float(digits=(16, 2))
+    depreciation5 = fields.Float(digits=(16, 2))
+    depreciation6 = fields.Float(digits=(16, 2))
+    depreciation7 = fields.Float(digits=(16, 2))
+    depreciation8 = fields.Float(digits=(16, 2))
+    depreciation9 = fields.Float(digits=(16, 2))
+    depreciation10 = fields.Float(digits=(16, 2))
+    depreciation11 = fields.Float(digits=(16, 2))
+    depreciation12 = fields.Float(digits=(16, 2))
+
+
+class ReportAccountAssetProfile(models.TransientModel):
+    _name = 'report_account_asset_profile'
+    _inherit = 'account_financial_report_abstract'
+
+    # Filters fields, used for data computation
+    report_id = fields.Many2one(
+        comodel_name='report_account_asset',
+        ondelete='cascade',
+        index=True)
+    child_ids = fields.One2many(
+        comodel_name='report_account_asset_detail',
+        inverse_name='report_category_id',
+        string='Report Details'
+    )
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company'
+    )
+    profile_id = fields.Many2one(
+        comodel_name='account.asset.profile',
+        string='Asset Profile',
+    )
+    depreciation_base = fields.Float(digits=(16, 2))
+    depreciation_begin = fields.Float(digits=(16, 2))
+    depreciation_period = fields.Float(digits=(16, 2))
+    depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -386,6 +552,11 @@ class ReportAccountAssetBG(models.TransientModel):
         string='Parent Asset Report',
         ondelete='cascade',
         index=True)
+    report_category_id = fields.Many2one(
+        comodel_name='report_account_asset_bg_profile',
+        string='Parent Asset Report',
+        ondelete='cascade',
+        index=True)
     report_detail_id = fields.Many2one(
         comodel_name='report_account_asset_detail',
         string='Detail Asset Report',
@@ -400,11 +571,21 @@ class ReportAccountAssetBG(models.TransientModel):
         compute='_compute_account_asset_detail',
         string='Depreciation report'
     )
+    profile_id = fields.Many2one(
+        comodel_name='account.bg.asset.profile',
+        string='Asset Profile',
+    )
+    threshold = fields.Boolean(
+        compute='_compute_account_asset_detail',
+        store=True,
+    )
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
+    threshold = fields.Boolean()
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -456,6 +637,48 @@ class ReportAccountAssetBGGroup(models.TransientModel):
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
+    depreciation1 = fields.Float(digits=(16, 2))
+    depreciation2 = fields.Float(digits=(16, 2))
+    depreciation3 = fields.Float(digits=(16, 2))
+    depreciation4 = fields.Float(digits=(16, 2))
+    depreciation5 = fields.Float(digits=(16, 2))
+    depreciation6 = fields.Float(digits=(16, 2))
+    depreciation7 = fields.Float(digits=(16, 2))
+    depreciation8 = fields.Float(digits=(16, 2))
+    depreciation9 = fields.Float(digits=(16, 2))
+    depreciation10 = fields.Float(digits=(16, 2))
+    depreciation11 = fields.Float(digits=(16, 2))
+    depreciation12 = fields.Float(digits=(16, 2))
+
+
+class ReportAccountAssetBGProfile(models.TransientModel):
+    _name = 'report_account_asset_bg_profile'
+    _inherit = 'account_financial_report_abstract'
+
+    # Filters fields, used for data computation
+    report_id = fields.Many2one(
+        comodel_name='report_account_asset',
+        ondelete='cascade',
+        index=True)
+    child_ids = fields.One2many(
+        comodel_name='report_account_asset_bg_detail',
+        inverse_name='report_category_id',
+        string='Report Details'
+    )
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company'
+    )
+    profile_id = fields.Many2one(
+        comodel_name='account.bg.asset.profile',
+        string='Asset Profile',
+    )
+    depreciation_base = fields.Float(digits=(16, 2))
+    depreciation_begin = fields.Float(digits=(16, 2))
+    depreciation_period = fields.Float(digits=(16, 2))
+    depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))

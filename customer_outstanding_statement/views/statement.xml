@@ -76,7 +76,7 @@
                                     <t t-foreach="Lines[o.id][currency]" t-as="sline" >
                                         <tr name="rows" t-att-class="'statement-blocked' if sline['blocked'] else ''">
                                             <td name="lref" class="statement-border-color" t-if="use_detailed">
-                                                <span t-esc="sline['move_id']"/>
+                                                <strong><span t-esc="sline['move_id']"/></strong>
                                             </td>
                                             <td name="ldate" class="statement-border-color" t-if="use_detailed">
                                                 <span t-esc="sline['date']"/>
@@ -87,19 +87,19 @@
                                             <td name="ldesc" class="statement-border-color">
                                                 <t t-if="sline['name'] != '/'">
                                                     <t t-if="not sline['ref']">
-                                                        <span t-esc="sline['name']"/>
+                                                        <strong><span t-esc="sline['name']"/></strong>
                                                     </t>
                                                     <t t-if="sline['ref'] and sline['name']">
                                                         <t t-if="sline['name'] not in sline['ref']">
-                                                            <span t-esc="sline['name']"/>
+                                                            <strong><span t-esc="sline['name']"/></strong>
                                                         </t>
                                                         <t t-if="sline['ref'] not in sline['name']">
-                                                            <span t-esc="sline['ref']"/>
+                                                            <strong><span t-esc="sline['ref']"/></strong>
                                                         </t>
                                                     </t>
                                                 </t>
                                                 <t t-if="sline['name'] == '/'">
-                                                    <span t-esc="sline['ref']"/>
+                                                    <strong><span t-esc="sline['ref']"/></strong>
                                                 </t>
                                                 <t t-if="not use_detailed">
                                                     <span t-esc="sline['date']"/>

@@ -23,6 +23,13 @@ class AccountAssetReportWizard(models.TransientModel):
     date_range_name = fields.Char("Date range name")
     date_from = fields.Date('Start Date', required=True)
     date_to = fields.Date('End Date', required=True)
+    type_source = fields.Selection([
+            ('asset', 'Base on asset'),
+            ('account', 'Base on account movies'),
+        ],
+        string='Source',
+        default='asset',
+    )
     type_report = fields.Selection([
             ('boot', 'Boot'),
             ('depreciation', 'Asset depreciation'),
@@ -31,8 +38,20 @@ class AccountAssetReportWizard(models.TransientModel):
         string='Type report',
         default='depreciation',
     )
+    type_group = fields.Selection([
+        ('tax', 'Tax profile'),
+        ('depreciation', 'Depreciation profile'),
+        ('none', 'Without grouping'),
+    ],
+        string='Group By',
+        default='none',
+    )
     compare = fields.Boolean(
         string='Compare depreciation board'
+    )
+    threshold = fields.Boolean(
+        string='Show only on up the threshold',
+        default=True,
     )
 
     @api.onchange('company_id')
@@ -110,12 +129,21 @@ class AccountAssetReportWizard(models.TransientModel):
             'date_from': self.date_from,
             'date_to': self.date_to,
             'type_report': self.type_report,
+            'type_group': self.type_group,
             'compare': self.compare,
+            'threshold': self.threshold,
         }
 
     def _export(self, report_type):
         """Default export is PDF."""
-        model = self.env['report_account_asset']
-        report = model.create(self._prepare_account_asset_report())
-        report.compute_data_for_report()
+        if self.type_source == 'asset':
+            model = self.env['report_account_asset']
+            report = model.create(self._prepare_account_asset_report())
+            report.compute_data_for_report()
+        elif self.type_source == 'account':
+            model = self.env['report_account_acc_asset']
+            report = model.create(self._prepare_account_asset_report())
+            report.compute_data_for_report()
+        else:
+            return False
         return report.print_report(report_type)

@@ -65,7 +65,7 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
     category_print_properties = fields.Many2one('product.properties.print.category', 'Default Print properties category')
     use_partner = fields.Boolean('Use partner properties')
     empty_properties = fields.Boolean('Remove all old properties')
-    d_account_invoice_ids = fields.One2many('account.invoice', string='Default Account invoices', compute='_compute_d_account_invoice_ids')
+    d_account_invoice_ids = fields.One2many('account.invoice', string='Default Account invoices', compute='_compute_d_account_invoice_ids', compute_sudo=True)
     account_invoice_ids = fields.Many2many('account.invoice', string='Account invoices')
 
     @api.multi
@@ -151,7 +151,7 @@ class CustomerOutstandingStatementWizard(models.TransientModel):
     def _onchange_static_template_id(self):
         self.ensure_one()
         if self.static_template_id and self.static_template_id.use:
-            property_data_id = self.env['product.properties.static'].create({'comment_template_id': self.static_template_id.id})
+            property_data_id = self.env['product.properties.static'].sudo().create({'comment_template_id': self.static_template_id.id})
             self.product_prop_static_id = property_data_id
             #vals = self.env['product.properties.static'].static_property_data(self, {}, property_data={'comment_template_id': self.static_template_id.id})
             #_logger.info("VALS %s:%s:%s" % (property_data_id, self.product_prop_static_id, self.static_template_id))

@@ -39,7 +39,7 @@ Known issues / Roadmap
 
 * Asset report
 * Tax asset report
-* Exsport in xlsx
+* Export in xlsx
 
 Bug Tracker
 ===========
@@ -63,8 +63,7 @@ Images
 Contributors
 ------------
 
-* Firstname Lastname <email.address@example.org>
-* Second Person <second.person@example.org>
+* Rosen Vladimirov <vladimirov.rosen@gmail.com>
 
 Funders
 -------
@@ -79,6 +78,14 @@ Maintainer
 .. image:: https://odoo-community.org/logo.png
    :alt: Odoo Community Association
    :target: https://odoo-community.org
+
+.. |maintainer-rosenvladimirov| image:: https://github.com/rosenvladimirov.png?size=40px
+    :target: https://github.com/rosenvladimirov
+    :alt: Rosen Vladimirov
+
+Current `maintainers <https://odoo-community.org/page/maintainer-role>`__:
+
+|maintainer-rosenvladimirov|
 
 This module is maintained by the OCA.
 

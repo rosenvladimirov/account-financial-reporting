@@ -1,0 +1,661 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* account_asset_report
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-07-12 19:12+0000\n"
+"PO-Revision-Date: 2021-07-12 19:12+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_asset_report
+#: model:ir.actions.report,name:account_asset_report.action_report_account_asset_xlsx
+msgid "Account Asset"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
+msgid "Account asset Report Options"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:15
+#, python-format
+msgid "Accounting depreciation plan"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_asset_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_asset_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_asset_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_asset_id
+msgid "Asset"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_bg_category_ids
+msgid "Asset Bg Category"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_bg_detail_ids
+msgid "Asset Bg Detail"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_bg_group_ids
+msgid "Asset Bg Group"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_category_ids
+msgid "Asset Category"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_detail_ids
+msgid "Asset Detail"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_group_ids
+msgid "Asset Group"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_profile_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_profile_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_profile_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_profile_id
+msgid "Asset Profile"
+msgstr ""
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_report:0
+#: selection:report_account_asset,type_report:0
+msgid "Asset depreciation"
+msgstr ""
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_report:0
+#: selection:report_account_asset,type_report:0
+msgid "Boot"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
+msgid "Cancel"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:21
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_date_start
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_date_start
+#, python-format
+msgid "Commissioning"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_company_id
+msgid "Company"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_compare
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_compare
+msgid "Compare depreciation board"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_create_date
+msgid "Created on"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_at
+msgid "Date At"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_from
+msgid "Date From"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_to
+msgid "Date To"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_range_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_range_id
+msgid "Date range"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_range_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_range_name
+msgid "Date range name"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:23
+#, python-format
+msgid "Depreciated Value on Begin of year"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:22
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_base
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation_base
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation_base
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation_base
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation_base
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation_base
+#, python-format
+msgid "Depreciation Base"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_begin
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation_begin
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation_begin
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation_begin
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation_begin
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation_begin
+msgid "Depreciation Begin"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_end
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation_end
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation_end
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation_end
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation_end
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation_end
+msgid "Depreciation End"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_period
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation_period
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation_period
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation_period
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation_period
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation_period
+msgid "Depreciation Period"
+msgstr ""
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_group:0
+#: selection:report_account_asset,type_group:0
+msgid "Depreciation profile"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation_report
+msgid "Depreciation report"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation1
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation1
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation1
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation1
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation1
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation1
+msgid "Depreciation1"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation10
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation10
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation10
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation10
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation10
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation10
+msgid "Depreciation10"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation11
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation11
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation11
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation11
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation11
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation11
+msgid "Depreciation11"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation12
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation12
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation12
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation12
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation12
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation12
+msgid "Depreciation12"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation2
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation2
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation2
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation2
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation2
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation2
+msgid "Depreciation2"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation3
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation3
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation3
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation3
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation3
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation3
+msgid "Depreciation3"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation4
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation4
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation4
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation4
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation4
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation4
+msgid "Depreciation4"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation5
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation5
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation5
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation5
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation5
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation5
+msgid "Depreciation5"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation6
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation6
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation6
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation6
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation6
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation6
+msgid "Depreciation6"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation7
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation7
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation7
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation7
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation7
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation7
+msgid "Depreciation7"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation8
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation8
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation8
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation8
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation8
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation8
+msgid "Depreciation8"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation9
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation9
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation9
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation9
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation9
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_depreciation9
+msgid "Depreciation9"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:20
+#, python-format
+msgid "Description"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_detail_id
+msgid "Detail Asset Report"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_xlsx_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_to
+msgid "End Date"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
+msgid "Export PDF"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
+msgid "Export XLSX"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset.py:124
+#, python-format
+msgid "Export to XLSX"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_fy_date_from
+msgid "Fy Date From"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_type_group
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_type_group
+msgid "Group By"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_xlsx_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_id
+msgid "ID"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_xlsx___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile___last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:28
+#, python-format
+msgid "Month %s"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_name
+msgid "Name"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_parent_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_parent_id
+msgid "Parent Asset"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_report_category_id
+msgid "Parent Asset Profile Report"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_category_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_group_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_report_group_id
+msgid "Parent Asset Report"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:53
+#, python-format
+msgid "Period at filter"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset.py:123
+#, python-format
+msgid "Print to PDF"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_quart1
+msgid "Quart1"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_quart2
+msgid "Quart2"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_quart3
+msgid "Quart3"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_quart4
+msgid "Quart4"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_report_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_report_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_report_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_report_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_report_id
+msgid "Report"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_child_ids
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_child_ids
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_child_ids
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_child_ids
+msgid "Report Details"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_residual
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_residual
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_residual
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_residual
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_residual
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_residual
+msgid "Residual"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_from
+msgid "Start Date"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:54
+#, python-format
+msgid "Target type depreciation"
+msgstr ""
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_report:0
+#: selection:report_account_asset,type_report:0
+msgid "Tax Asset depreciation"
+msgstr ""
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_group:0
+#: selection:report_account_asset,type_group:0
+msgid "Tax profile"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/wizard/account_asset_wizard.py:76
+#, python-format
+msgid "The Company in the Vat Report Wizard and in Date Range must be the same."
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_type_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_type_report
+msgid "Type report"
+msgstr ""
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:42
+#, python-format
+msgid "Unknown"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
+msgid "View"
+msgstr ""
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_group:0
+#: selection:report_account_asset,type_group:0
+msgid "Without grouping"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_year
+msgid "Year"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_bg_detail_date_start
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_detail_date_start
+msgid "You should manually add depreciation lines with the depreciations of previous fiscal years if the Depreciation Start Date is different from the date for which accounting entries need to be generated."
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_account_asset_report_wizard
+msgid "account.asset.report.wizard"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
+msgid "or"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_a_f_r_account_asset_xlsx
+msgid "report.a_f_r.account_asset_xlsx"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset
+msgid "report_account_asset"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset_bg_detail
+msgid "report_account_asset_bg_detail"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset_bg_group
+msgid "report_account_asset_bg_group"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset_bg_profile
+msgid "report_account_asset_bg_profile"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset_detail
+msgid "report_account_asset_detail"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset_group
+msgid "report_account_asset_group"
+msgstr ""
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_asset_profile
+msgid "report_account_asset_profile"
+msgstr ""
+

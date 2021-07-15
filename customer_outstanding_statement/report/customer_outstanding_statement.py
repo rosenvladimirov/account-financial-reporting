@@ -412,12 +412,16 @@ class CustomerOutstandingStatement(models.AbstractModel):
             if locals_dict.get('Date'):
                 variables['Date'] = locals_dict['Date']
             for k, v in locals_dict.items():
-                if k.find('date_start') != -1 or k.find('date_end') != -1:
-                    format_date = locals_dict['format_date']
-                    k_old = k
+                if k != 'Date_end' and (k.lower().find('date_start') != -1 or k.lower().find('date_end') != -1):
+                    _logger.info("DATE %s=%s" % (k, v))
+
+                    # k_old = k
                     k = '_'.join([x.capitalize() for x in k.split('_')])
                     # _logger.info("COMPLETE MESSAGE %s=%s" % (k, format_date(v)))
-                    variables[k] = format_date(v)
+                    variables[k] = v
+                    if locals_dict.get('format_date'):
+                        format_date = locals_dict['format_date']
+                        variables[k] = format_date(v)
             if locals_dict.get('Partner'):
                 variables['Partner'] = locals_dict['Partner']
                 del locals_dict['Partner']
@@ -582,6 +586,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
                         if line_to_filter_end['open_amount'] != 0:
                             lines_to_display_final[partner][curr].append(line_to_filter_end)
         # _logger.info("PROPERTIES %s:%s:%s:%s" % (data, product_prop_static, print_properties, static_template_id))
+        company = self.env['res.company'].browse(company_id)
         values = {
             'doc_ids': partner_ids,
             'doc_model': 'res.partner',
@@ -594,7 +599,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
             'Show_Lines': show_lines,
             'Filter_non_due_partners': data['filter_non_due_partners'],
             'Date_end': date_end_display,
-            'Company_Currency': self.env.user.company_id.currency_id,
+            'Company_Currency': company.currency_id,
             'Date': today_display,
             'date_end_report': date_end,
             'account_type': account_type,
@@ -622,3 +627,4 @@ class CustomerOutstandingStatement(models.AbstractModel):
         }
         # _logger.info("VALUES %s" % values)
         return values
+# 'Currencies': Currencies[o.id], 'Amount_Due': Amount_Due[o.id], 'format_amount': format_amount, 'format_date': format_date, 'Company_Currency': Company_Currency

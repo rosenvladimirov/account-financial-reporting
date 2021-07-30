@@ -90,21 +90,39 @@ class AccountAssetReportWizard(models.TransientModel):
     @api.multi
     def button_export_html(self):
         self.ensure_one()
-        action = self.env.ref(
-            'account_financial_report.action_report_account_asset')
-        curr_context = self._context
-        vals = action.read()[0]
-        context1 = vals.get('context', {})
-        if curr_context.get('add_context', False):
-            context1.update(curr_context.get('add_context'))
-        if isinstance(context1, pycompat.string_types):
-            context1 = safe_eval(context1)
-        model = self.env['report_account_asset']
-        report = model.create(self._prepare_account_asset_report())
-        report.compute_data_for_report()
-        context1['active_id'] = report.id
-        context1['active_ids'] = report.ids
-        vals['context'] = context1
+        vals = {}
+        if self.type_source == 'asset':
+            action = self.env.ref(
+                'account_financial_report.action_report_account_asset')
+            curr_context = self._context
+            vals = action.read()[0]
+            context1 = vals.get('context', {})
+            if curr_context.get('add_context', False):
+                context1.update(curr_context.get('add_context'))
+            if isinstance(context1, pycompat.string_types):
+                context1 = safe_eval(context1)
+            model = self.env['report_account_asset']
+            report = model.create(self._prepare_account_asset_report())
+            report.compute_data_for_report()
+            context1['active_id'] = report.id
+            context1['active_ids'] = report.ids
+            vals['context'] = context1
+        elif self.type_source == 'account':
+            action = self.env.ref(
+                'account_financial_report.action_report_account_acc_asset')
+            curr_context = self._context
+            vals = action.read()[0]
+            context1 = vals.get('context', {})
+            if curr_context.get('add_context', False):
+                context1.update(curr_context.get('add_context'))
+            if isinstance(context1, pycompat.string_types):
+                context1 = safe_eval(context1)
+            model = self.env['report_account_acc_asset']
+            report = model.create(self._prepare_account_acc_asset_report())
+            report.compute_data_for_report()
+            context1['active_id'] = report.id
+            context1['active_ids'] = report.ids
+            vals['context'] = context1
         return vals
 
     @api.multi
@@ -134,6 +152,18 @@ class AccountAssetReportWizard(models.TransientModel):
             'threshold': self.threshold,
         }
 
+    def _prepare_account_acc_asset_report(self):
+        self.ensure_one()
+        return {
+            'name': 'Depreciation Report for %s' % self.date_range_name,
+            'company_id': self.company_id.id,
+            'date_range_id': self.date_range_id.id,
+            'date_range_name': self.date_range_name,
+            'date_from': self.date_from,
+            'date_to': self.date_to,
+            'threshold': self.threshold,
+        }
+
     def _export(self, report_type):
         """Default export is PDF."""
         if self.type_source == 'asset':
@@ -142,7 +172,7 @@ class AccountAssetReportWizard(models.TransientModel):
             report.compute_data_for_report()
         elif self.type_source == 'account':
             model = self.env['report_account_acc_asset']
-            report = model.create(self._prepare_account_asset_report())
+            report = model.create(self._prepare_account_acc_asset_report())
             report.compute_data_for_report()
         else:
             return False

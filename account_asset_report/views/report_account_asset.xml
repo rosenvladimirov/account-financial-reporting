@@ -5,4 +5,9 @@
             <t t-call="account_financial_report.report_account_asset_base"/>
         </div>
     </template>
+    <template id="account_financial_report.report_account_acc_asset_report">
+        <div class="o_account_financial_reports_page">
+            <t t-call="account_financial_report.report_account_acc_asset_base"/>
+        </div>
+    </template>
 </odoo>

@@ -130,6 +130,7 @@ class ReportAccountAsset(models.TransientModel):
     @api.multi
     def compute_data_for_report(self):
         self.ensure_one()
+        self._prepare_asset_base()
         self._inject_depreciation_detail()
         self._inject_depreciation_bg_detail()
 
@@ -155,6 +156,30 @@ class ReportAccountAsset(models.TransientModel):
                 return [value[inx]+line for inx, line in enumerate(sum_value)]
             return [0.0]*len(date_range)
         return ["%s" % x.strftime('%Y-%m-%d')[:10].replace('-','') for x in date_range]
+
+    def _prepare_asset_base(self):
+        query_inject_depreciation = \
+"""INSERT INTO report_account_asset_group
+    (report_id, create_uid, create_date, company_id, asset_id)
+    (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
+    FROM account_asset acc
+    WHERE acc.date_start <= %s AND acc.active = TRUE)"""
+        query_inject_depreciation_params = (
+                    self.id, self.env.uid, self.company_id.id, self.date_to,
+                    )
+        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        query_inject_depreciation = \
+"""INSERT INTO report_account_asset_bg_group
+(report_id, create_uid, create_date, company_id, asset_id)
+(SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
+    FROM account_asset acc
+    WHERE acc.date_start <= %s AND acc.active = TRUE)"""
+        query_inject_depreciation_params = (
+            self.id, self.env.uid, self.company_id.id, self.date_to,
+        )
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
     def _inject_depreciation_detail(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -200,24 +225,25 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
-INSERT INTO report_account_asset_group
-    (report_id, create_uid, create_date, company_id, asset_id, %s)
-SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
+UPDATE report_account_asset_group grp
+    SET (report_id, create_uid, create_date, company_id, asset_id, %s) =
+(SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
+    WHERE grp.report_id = %%s AND grp.asset_id = asset.asset_id
     GROUP BY acc.parent_id
-    ORDER BY acc.parent_id;""" % (
+    ORDER BY acc.parent_id);""" % (
     ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
     ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
     "asset_id int, %s" % ",".join(['"depreciation%s" float' % x.month for x in date_range]),
     ", ".join(['depreciation%s' % x.month for x in date_range]),
     "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
         query_inject_depreciation_params = (
-            self.company_id.id, self.id, self.env.uid, self.company_id.id,
+            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id
             )
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_group_ids:
             line.child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
@@ -232,25 +258,25 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     def _inject_category_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
         query_inject_depreciation = \
-            """WITH depreciation AS
-            (SELECT * FROM crosstab($$SELECT asset.asset_id, regexp_replace(asset.line_date::varchar, '[^0-9\\.]+', '', 'g') AS period, asset.amount
-                FROM account_asset_line asset
-                INNER JOIN account_asset AS acc
-                    ON asset.asset_id = acc.id
-                WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
-            INSERT INTO report_account_asset_profile
-                (report_id, create_uid, create_date, company_id, profile_id, %s)
-            SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.profile_id, %s
-                FROM depreciation asset
-                INNER JOIN account_asset AS acc
-                    ON asset.asset_id = acc.id
-                GROUP BY acc.profile_id
-                ORDER BY acc.profile_id;""" % (
-                ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
-                ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
-                "asset_id int, %s" % ",".join(['"depreciation%s" float' % x.month for x in date_range]),
-                ", ".join(['depreciation%s' % x.month for x in date_range]),
-                "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
+"""WITH depreciation AS
+(SELECT * FROM crosstab($$SELECT asset.asset_id, regexp_replace(asset.line_date::varchar, '[^0-9\\.]+', '', 'g') AS period, asset.amount
+    FROM account_asset_line asset
+    INNER JOIN account_asset AS acc
+        ON asset.asset_id = acc.id
+    WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+INSERT INTO report_account_asset_profile
+    (report_id, create_uid, create_date, company_id, profile_id, %s)
+SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.profile_id, %s
+    FROM depreciation asset
+    INNER JOIN account_asset AS acc
+        ON asset.asset_id = acc.id
+    GROUP BY acc.profile_id
+    ORDER BY acc.profile_id;""" % (
+    ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
+    ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
+    "asset_id int, %s" % ",".join(['"depreciation%s" float' % x.month for x in date_range]),
+    ", ".join(['depreciation%s' % x.month for x in date_range]),
+    "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
         query_inject_depreciation_params = (
             self.company_id.id, self.id, self.env.uid, self.company_id.id,
         )
@@ -311,24 +337,25 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %%s AND (asset.type = 'depreciate' OR asset.type = 'storno') AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
-INSERT INTO report_account_asset_bg_group
-    (report_id, create_uid, create_date, company_id, asset_id, %s)
-SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
+UPDATE report_account_asset_bg_group grp
+    SET (report_id, create_uid, create_date, company_id, asset_id, %s) =
+(SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
+    WHERE grp.report_id = %%s AND grp.asset_id = asset.asset_id
     GROUP BY acc.parent_id
-    ORDER BY acc.parent_id;""" % (
+    ORDER BY acc.parent_id);""" % (
     ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
     ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
     "asset_id int, %s" % ",".join(['"depreciation%s" float' % x.month for x in date_range]),
     ", ".join(['depreciation%s' % x.month for x in date_range]),
     "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
         query_inject_depreciation_params = (
-            self.company_id.id, self.id, self.env.uid, self.company_id.id,
+            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id
             )
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_bg_group_ids:
             line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)

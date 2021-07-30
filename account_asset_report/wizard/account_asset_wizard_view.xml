@@ -16,9 +16,9 @@
                     <field name="date_to"/>
                     <field name="type_source"/>
                 </group>
-                <group name="filters" attrs="{'invisible': [('type_source', '=', 'account')]}">
+                <group name="filters">
                     <field name="compare" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
-                    <field name="threshold" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
+                    <field name="threshold"/>
                     <field name="type_report" widget="radio" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
                     <field name="type_group" widget="radio" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
                 </group>

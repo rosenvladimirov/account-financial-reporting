@@ -15,7 +15,8 @@
         'l10n_bg_extend',
     ],
     'data': [
-        'report/template/account_asset_report_sales_template.xml',
+        'report/template/account_asset_report_template.xml',
+        'report/template/account_acc_asset_report_template.xml',
         'report/reports.xml',
         'views/report_account_asset.xml',
         'views/report_template.xml',

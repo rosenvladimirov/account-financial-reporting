@@ -30,7 +30,9 @@ class ReportAccountAccAsset(models.TransientModel):
         comodel_name='res.company',
         string='Company'
     )
-
+    threshold = fields.Boolean(
+        string='Show only on up the threshold'
+    )
     asset_detail_ids = fields.One2many(
         comodel_name='report_account_acc_asset_detail',
         inverse_name='report_id'
@@ -41,14 +43,14 @@ class ReportAccountAccAsset(models.TransientModel):
     )
 
     def _get_default_qweb(self, report_sub_type=False):
-        report_name = 'account_financial_report.account_asset_report_qweb'
+        report_name = 'account_financial_report.account_acc_asset_report_qweb'
         report_type = 'qweb-pdf'
         return self.env['ir.actions.report'].search(
                     [('report_name', '=', report_name),
                      ('report_type', '=', report_type)], limit=1)
 
     def _get_default_xlsx(self):
-        report_name = 'a_f_r.account_asset_xlsx'
+        report_name = 'a_f_r.account_asset_acc_xlsx'
         report_type = 'xlsx'
         return self.env['ir.actions.report'].search(
                 [('report_name', '=', report_name),
@@ -59,7 +61,7 @@ class ReportAccountAccAsset(models.TransientModel):
         self.ensure_one()
         context = dict(self.env.context)
         action = False
-        asset_report_model = self.env['report_account_asset'].browse(context.get('active_id'))
+        asset_report_model = self.env['report_account_acc_asset'].browse(context.get('active_id'))
         if report_type == 'qweb-pdf':
             action = self._get_default_qweb(report_sub_type)
         elif report_type == 'xlsx':
@@ -76,7 +78,7 @@ class ReportAccountAccAsset(models.TransientModel):
         report = self.browse(context.get('active_id'))
         if report:
             rcontext['o'] = report
-            result['html'] = self.env.ref('account_financial_report.report_account_asset_report').render(rcontext)
+            result['html'] = self.env.ref('account_financial_report.report_account_acc_asset_report').render(rcontext)
         return result
 
     @api.model
@@ -93,74 +95,36 @@ class ReportAccountAccAsset(models.TransientModel):
     @api.multi
     def compute_data_for_report(self):
         self.ensure_one()
+        self._inject_depreciation_detail()
+        self._inject_depreciation_group()
 
     def _inject_depreciation_detail(self):
-        date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+        # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
         query_inject_depreciation = \
 """INSERT INTO report_account_acc_asset_detail (
                 create_uid,
                 create_date,
                 report_id,
-                move_line_id,
                 asset_id,
                 account_id,
-                account,
-                account_code,
-                account_type,
-                date,
-                label,
                 debit,
                 credit,
                 balance,
-                company_currency_id,
                 amount_currency,
                 currency_id,
-                currency_name,
-                tax_id,
-                taxes_description,
                 company_id
             )
             SELECT
                 %s as create_uid,
                 NOW() as create_date,
                 %s as report_id,
-                aml.id as move_line_id,
                 aml.asset_id as asset_id,
                 aml.account_id as account_id,
-                aa.name as account,
-                aa.code as account_code,
-                aa.internal_type as account_type,
-                aml.date as date,
-                aml.name as label,
                 SUM(COALESCE(aml.debit, 0.0)) as debit,
                 SUM(COALESCE(aml.credit, 0.0)) as credit,
                 SUM(COALESCE(aml.balance, 0.0)) as balance,
-                aml.company_currency_id as currency_id,
                 SUM(COALESCE(aml.amount_currency, 0.0)) as amount_currency,
                 aml.currency_id as currency_id,
-                currency.name as currency_name,
-                aml.tax_line_id as tax_id,
-                CASE
-                    WHEN
-                      aml.tax_line_id is not null
-                THEN
-                    COALESCE(at.description, at.name)
-                WHEN
-                    aml.tax_line_id is null
-                THEN
-                    (SELECT
-                      array_to_string(
-                          array_agg(COALESCE(at.description, at.name)
-                      ), ', ')
-                    FROM
-                        account_move_line_account_tax_rel aml_at_rel
-                    LEFT JOIN
-                        account_tax at on (at.id = aml_at_rel.account_tax_id)
-                    WHERE
-                        aml_at_rel.account_move_line_id = aml.id)
-                ELSE
-                    ''
-                END as taxes_description,
                 aml.company_id as company_id
             FROM
                 account_move_line aml
@@ -168,19 +132,69 @@ class ReportAccountAccAsset(models.TransientModel):
                 account_account aa
                     on (aa.id = aml.account_id)
             LEFT JOIN
-                account_tax at
-                    on (at.id = aml.tax_line_id)
+                res_currency currency
+                    on (currency.id = aml.currency_id)
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aml.date >= %s AND aml.date <= %s
+            GROUP BY aml.company_id, aml.asset_id, aml.account_id, aml.currency_id"""
+        query_inject_depreciation_params = (
+                    self.env.uid, self.id, self.company_id.id, self.date_from, self.date_to,
+                    )
+        # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
+        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        for line in self.asset_detail_ids:
+            line.threshold = line.asset_id.profile_id.method_time == 'number' and line.asset_id.profile_id.method_number == 1
+
+    def _inject_depreciation_group(self):
+        # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+        query_inject_depreciation = \
+"""INSERT INTO report_account_acc_asset_group (
+                create_uid,
+                create_date,
+                report_id,
+                asset_id,
+                debit,
+                credit,
+                balance,
+                amount_currency,
+                currency_id,
+                company_id
+            )
+            SELECT
+                %s as create_uid,
+                NOW() as create_date,
+                %s as report_id,
+                aml.asset_id as asset_id,
+                SUM(COALESCE(aml.debit, 0.0)) as debit,
+                SUM(COALESCE(aml.credit, 0.0)) as credit,
+                SUM(COALESCE(aml.balance, 0.0)) as balance,
+                SUM(COALESCE(aml.amount_currency, 0.0)) as amount_currency,
+                aml.currency_id as currency_id,
+                aml.company_id as company_id
+            FROM
+                account_move_line aml
+            LEFT JOIN
+                account_account aa
+                    on (aa.id = aml.account_id)
             LEFT JOIN
                 res_currency currency
                     on (currency.id = aml.currency_id)
-            WHERE company_id = %s AND asset_id IS NOT NULL AND aml.date >= %s AND aml.date <= %s
-            GROUP BY asset_id, account_id"""
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aml.date >= %s AND aml.date <= %s
+            GROUP BY aml.company_id, aml.asset_id, aml.currency_id"""
         query_inject_depreciation_params = (
-                    self.env.uid, self.id, self.company_id.id,
+                    self.env.uid, self.id, self.company_id.id, self.date_from, self.date_to,
                     )
-        _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
+        #_logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        for line in self.asset_group_ids:
+            line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id)
+            if self.threshold:
+                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id and not r.threshold)
+            line.debit = sum([x.debit for x in line.child_ids])
+            line.credit = sum([x.credit for x in line.child_ids])
+            # line.balance = sum([x.balance for x in line.child_ids])
+            line.amount_currency = sum([x.amount_currency for x in line.child_ids])
 
 
 class ReportAccountAccAssetDetail(models.TransientModel):
@@ -188,7 +202,12 @@ class ReportAccountAccAssetDetail(models.TransientModel):
     _inherit = 'account_financial_report_abstract'
 
     report_id = fields.Many2one(
-        comodel_name='report_account_asset',
+        comodel_name='report_account_acc_asset',
+        ondelete='cascade',
+        index=True)
+    report_group_id = fields.Many2one(
+        comodel_name='report_account_acc_asset_group',
+        string='Parent Asset Report',
         ondelete='cascade',
         index=True)
     asset_id = fields.Many2one(
@@ -197,17 +216,22 @@ class ReportAccountAccAssetDetail(models.TransientModel):
         required=True,
         index=True,
     )
-    move_line_id = fields.Many2one(
-        comodel_name='account.move.line',
-        required=True,
-        ondelete='cascade',
-    )
+    # move_line_id = fields.Many2one(
+    #     comodel_name='account.move.line',
+    #     ondelete='cascade',
+    # )
     account_id = fields.Many2one(
-        comodel_name='account.account'
+        comodel_name='account.account',
     )
-    account = fields.Char()
-    account_code = fields.Char()
-    account_type = fields.Char()
+    # account = fields.Char(
+    #     related='account_id.name',
+    # )
+    # account_code = fields.Char(
+    #     related='account_id.code',
+    # )
+    # account_type = fields.Char(
+    #     related='account_id.internal_type.name',
+    # )
     company_id = fields.Many2one(
         comodel_name='res.company',
         string='Company'
@@ -217,14 +241,15 @@ class ReportAccountAccAssetDetail(models.TransientModel):
         string='Currency',
         related='company_id.currency_id',
     )
-    date = fields.Date()
-    entry = fields.Char()
-    label = fields.Char()
-    currency_name = fields.Char()
-    taxes_description = fields.Char()
-    tax_id = fields.Many2one(
-        comodel_name='account.tax'
-    )
+    # date = fields.Date()
+    # entry = fields.Char()
+    # label = fields.Char()
+    # currency_name = fields.Char()
+    # taxes_description = fields.Char()
+    # tax_id = fields.Many2one(
+    #     comodel_name='account.tax'
+    # )
+    threshold = fields.Boolean()
     debit = fields.Float(digits=(16, 2))
     credit = fields.Float(digits=(16, 2))
     balance = fields.Monetary(
@@ -232,6 +257,11 @@ class ReportAccountAccAssetDetail(models.TransientModel):
         store=True,
         currency_field='company_currency_id',
         help="Technical field holding the debit - credit in order to open meaningful graph views from reports"
+    )
+    amount_currency = fields.Float(digits=(16, 2))
+    currency_id = fields.Many2one(
+        comodel_name='res.currency',
+        string='Currency'
     )
 
     @api.depends('debit', 'credit')
@@ -246,7 +276,7 @@ class ReportAccountAccAssetGroup(models.TransientModel):
 
     # Filters fields, used for data computation
     report_id = fields.Many2one(
-        comodel_name='report_account_asset',
+        comodel_name='report_account_acc_asset',
         ondelete='cascade',
         index=True)
     asset_id = fields.Many2one(
@@ -254,7 +284,7 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         string='Asset',
     )
     child_ids = fields.One2many(
-        comodel_name='report_account_asset_detail',
+        comodel_name='report_account_acc_asset_detail',
         inverse_name='report_group_id',
         string='Report Details'
     )
@@ -278,6 +308,11 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         store=True,
         currency_field='company_currency_id',
         help="Technical field holding the debit - credit in order to open meaningful graph views from reports"
+    )
+    amount_currency = fields.Float(digits=(16, 2))
+    currency_id = fields.Many2one(
+        comodel_name='res.currency',
+        string='Currency'
     )
 
     @api.depends('debit', 'credit')

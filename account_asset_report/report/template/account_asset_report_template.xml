@@ -244,6 +244,20 @@
                 <t t-set="name_report" t-value="'ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN'"/>
                 <t t-set="mounth_name" t-value="'accounting/tax depreciation'"/>
             </t>
+            <t t-if="o.type_group == 'depreciation'">
+                <t t-set="groups" t-value="o.asset_category_ids"/>
+                <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
+                <t t-set="mounth_name" t-value="'group by depreciation profile'"/>
+                <t t-set="res_model" t-value="'account.asset.profile'"/>
+                <t t-set="rowspan" t-value="1"/>
+            </t>
+            <t t-if="o.type_group == 'tax'">
+                <t t-set="groups" t-value="o.asset_bg_category_ids"/>
+                <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
+                <t t-set="mounth_name" t-value="'group by tax profile'"/>
+                <t t-set="res_model" t-value="'account.bg.asset.profile'"/>
+                <t t-set="rowspan" t-value="1"/>
+            </t>
             <div class="page" size="A4_landscape">
                 <div class="row">
                     <div class="o_bulgaria_name">
@@ -291,12 +305,22 @@
                                     <td>
                                         <span t-esc="group_index+1"/>
                                     </td>
-                                    <td t-if="group.asset_id">
-                                        <span t-field="group.asset_id"/>
-                                    </td>
-                                    <td t-else="">
-                                        <span>Unknown</span>
-                                    </td>
+                                    <t t-if="o.type_group in ['depreciation', 'tax']">
+                                        <td t-if="group.profile_id">
+                                            <t t-esc="group.profile_id.name"/>
+                                        </td>
+                                        <td style="width: 20%;" t-else="">
+                                            <span>Unknown</span>
+                                        </td>
+                                    </t>
+                                    <t t-if="o.type_group == 'none'">
+                                        <td t-if="group.asset_id">
+                                            <span t-field="group.asset_id"/>
+                                        </td>
+                                        <td t-else="">
+                                            <span>Unknown</span>
+                                        </td>
+                                    </t>
                                     <td/>
                                     <td>
                                         <span class="text-right" t-field="group.depreciation_base"/>

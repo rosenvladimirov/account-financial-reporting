@@ -1,4 +1,3 @@
-
 # © 2016 Julien Coux (Camptocamp)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
@@ -302,10 +301,8 @@ class GeneralLedgerReportCompute(models.TransientModel):
         # Refresh cache because all data are computed with SQL requests
         self.invalidate_cache()
 
-    def _get_account_sub_subquery_sum_amounts(
-            self, include_initial_balance, date_included, move_only=False):
-        """ Return subquery used to compute sum amounts on accounts """
-        sub_subquery_sum_amounts = """
+    def __get_account_sub_subquery_sum_amounts(self):
+        return """
             SELECT
                 a.id AS account_id,
                 SUM(ml.debit) AS debit,
@@ -322,9 +319,17 @@ class GeneralLedgerReportCompute(models.TransientModel):
             INNER JOIN
                 account_account_type at ON a.user_type_id = at.id
             INNER JOIN
-                account_move_line ml
-                    ON a.id = ml.account_id
+                account_move_line ml ON a.id = ml.account_id
+            INNER JOIN
+                account_journal j ON ml.journal_id = j.id
+            INNER JOIN
+                account_account ac ON ml.account_id = ac.id
         """
+
+    def _get_account_sub_subquery_sum_amounts(
+            self, include_initial_balance, date_included, move_only=False):
+        """ Return subquery used to compute sum amounts on accounts """
+        sub_subquery_sum_amounts = self.__get_account_sub_subquery_sum_amounts()
 
         if date_included:
             sub_subquery_sum_amounts += """
@@ -334,6 +339,16 @@ class GeneralLedgerReportCompute(models.TransientModel):
             sub_subquery_sum_amounts += """
                 AND ml.date < %s
             """
+        if self.filter_journal_ids:
+            sub_subquery_sum_amounts += ("""
+                AND j.id IN %s
+            """ % (tuple(self.filter_journal_ids.ids), )).replace(',)',')')
+
+        if self.filter_account_ids:
+            sub_subquery_sum_amounts += ("""
+            AND
+                ac.id IN %s
+            """ % (tuple(self.filter_account_ids.ids),)).replace(',)',')')
 
         if not include_initial_balance and not move_only:
             sub_subquery_sum_amounts += """
@@ -695,11 +710,8 @@ AND
         _logger.info("PARAMS %s" % (query_inject_account_params, ))
         self.env.cr.execute(query_inject_account, query_inject_account_params)
 
-    def _get_partner_sub_subquery_sum_amounts(
-            self, only_empty_partner, include_initial_balance, date_included
-    ):
-        """ Return subquery used to compute sum amounts on partners """
-        sub_subquery_sum_amounts = """
+    def __get_partner_sub_subquery_sum_amounts(self):
+        return """
             SELECT
                 ap.account_id AS account_id,
                 ap.partner_id AS partner_id,
@@ -722,6 +734,12 @@ AND
                 account_move_line ml
                     ON ap.account_id = ml.account_id
             """
+
+    def _get_partner_sub_subquery_sum_amounts(
+            self, only_empty_partner, include_initial_balance, date_included
+    ):
+        """ Return subquery used to compute sum amounts on partners """
+        sub_subquery_sum_amounts = self.__get_partner_sub_subquery_sum_amounts()
         if date_included:
             sub_subquery_sum_amounts += """
                     AND ml.date <= %s
@@ -1070,6 +1088,16 @@ AND
         )
         self.env.cr.execute(query_inject_partner, query_inject_partner_params)
 
+    def __inject_line_not_centralized_values(self):
+        return """
+    ml.partner_id AS partner_id,
+    CONCAT_WS(' - ', NULLIF(ml.ref, ''), NULLIF(ml.name, '')) AS label,
+    aa.name AS cost_center,
+    fr.name AS matching_number,
+    ml.debit,
+    ml.credit,
+        """
+
     def _inject_line_not_centralized_values(
             self,
             is_account_line=True,
@@ -1214,14 +1242,7 @@ SELECT
             query_inject_move_line += """
     '""" + _('No partner allocated') + """' AS partner,
             """
-        query_inject_move_line += """
-    ml.partner_id AS partner_id,
-    CONCAT_WS(' - ', NULLIF(ml.ref, ''), NULLIF(ml.name, '')) AS label,
-    aa.name AS cost_center,
-    fr.name AS matching_number,
-    ml.debit,
-    ml.credit,
-        """
+        query_inject_move_line += self.__inject_line_not_centralized_values()
         if is_account_line:
             query_inject_move_line += """
     ra.initial_balance + (
@@ -1396,10 +1417,25 @@ ORDER BY
             query_inject_move_line_params += (tuple(
                 self.filter_journal_ids.ids,
             ),)
+        _logger.info("move_line_ids %s:%s" % (query_inject_move_line, query_inject_move_line_params))
         self.env.cr.execute(
             query_inject_move_line,
             query_inject_move_line_params
         )
+
+    def __inject_line_centralized_values(self):
+        return """
+    move_lines AS
+        (
+            SELECT
+                ml.account_id,
+                (
+                    DATE_TRUNC('month', ml.date) + interval '1 month'
+                                                 - interval '1 day'
+                )::date AS date,
+                SUM(ml.debit) AS debit,
+                SUM(ml.credit) AS credit,
+                SUM(ml.balance) AS balance, """
 
     def _inject_line_centralized_values(self):
         """ Inject report values for report_general_ledger_move_line.
@@ -1435,18 +1471,7 @@ ORDER BY
             query_inject_move_line_centralized = """
 WITH
             """
-        query_inject_move_line_centralized += """
-    move_lines AS
-        (
-            SELECT
-                ml.account_id,
-                (
-                    DATE_TRUNC('month', ml.date) + interval '1 month'
-                                                 - interval '1 day'
-                )::date AS date,
-                SUM(ml.debit) AS debit,
-                SUM(ml.credit) AS credit,
-                SUM(ml.balance) AS balance, """
+        query_inject_move_line_centralized += self.__inject_line_centralized_values()
         if self.foreign_currency:
             query_inject_move_line_centralized += """SUM(ml.amount_currency) AS amount_currency, """
             query_inject_move_line_centralized += """ml.currency_id AS currency_id,"""
@@ -1651,6 +1676,19 @@ WHERE
         }
         self.env.cr.execute(query_update_analytic_tags, params)
 
+    def __inject_unaffected_earnings_account_values(self):
+        return """
+            SELECT
+                sum(ml.debit) as sum_debit,
+                sum(ml.credit) as sum_credit,
+                sum(ml.balance) as balance
+                FROM account_move_line as ml
+                INNER JOIN account_move as am
+                ON am.id = ml.move_id
+                INNER JOIN account_journal j
+                ON am.journal_id = j.id
+        """
+
     def _inject_unaffected_earnings_account_values(self):
         """Inject the report values of the unaffected earnings account
         for report_general_ledger_account."""
@@ -1755,17 +1793,7 @@ WITH move_lines_on_tags AS
         query_select_period_unaffected_earnings = ''
         if self.filter_analytic_tag_ids:
             query_select_period_unaffected_earnings += q_analytic_tags
-        query_select_period_unaffected_earnings += """
-            SELECT
-                sum(ml.debit) as sum_debit,
-                sum(ml.credit) as sum_credit,
-                sum(ml.balance) as balance
-                FROM account_move_line as ml
-                INNER JOIN account_move as am
-                ON am.id = ml.move_id
-                INNER JOIN account_journal j
-                ON am.journal_id = j.id
-        """
+        query_select_period_unaffected_earnings += self.__inject_unaffected_earnings_account_values()
         if self.filter_cost_center_ids:
             query_select_period_unaffected_earnings += """
                 INNER JOIN account_analytic_account aa

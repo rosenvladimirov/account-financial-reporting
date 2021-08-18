@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-03-26 17:44+0000\n"
-"PO-Revision-Date: 2020-03-26 17:44+0000\n"
+"POT-Creation-Date: 2021-04-21 13:59+0000\n"
+"PO-Revision-Date: 2021-04-21 13:59+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -21,19 +21,49 @@ msgid "&gt; 120 d."
 msgstr "&gt; 120 d."
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "(сума на колона к3)"
+msgstr "(сума на колона к3)"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "(сума на колони к3+ к4 + к5),"
+msgstr "(сума на колони к3+ к4 + к5),"
+
+#. module: account_financial_report
 #: model:ir.model.fields,help:account_financial_report.field_account_tax_tax_type_deal
 msgid "* The 'Automatic discovery' is used when do not have special tax for other types of the 'Type deal'.\n"
 "* The 'Product direct selling' is used when this tax is configured for standard deal only with products.\n"
 "* The 'Service direct selling' is used when this tax is configured for standard deal only with services.\n"
 "* The 'Product triangles deals' is used when this tax is configured for triangles deal only with products.\n"
 "* The 'Service triangles deals' is used when this tax is configured for triangles deal only with services.\n"
+"* The 'Entertainment expenses' is used when this tax is configured to calculate base and amount for 'Tax on entertainment expenses'\n"
+"* The 'Social expenses provided in kind' is used when this tax is configured to calculate base and amount for 'Tax on social expenses provided in kind'\n"
+"* The 'Additional social insurance and Life' is used when this tax is configured to calculate base and amount for 'Tax on social expenses for contributions (premiums) for additional social insurance and Life'\n"
+"* The 'The social expenses of food vouchers' is used when this tax is configured to calculate base and amount for 'Tax on The social expenses of food vouchers'\n"
+"* The 'Expenses in kind' is used when this tax is configured to calculate base and amount for 'Tax on expenses in kind'\n"
 ""
-msgstr "* The 'Automatic discovery' is used when do not have special tax for other types of the 'Type deal'.\n"
-"* The 'Product direct selling' is used when this tax is configured for standard deal only with products.\n"
-"* The 'Service direct selling' is used when this tax is configured for standard deal only with services.\n"
-"* The 'Product triangles deals' is used when this tax is configured for triangles deal only with products.\n"
-"* The 'Service triangles deals' is used when this tax is configured for triangles deal only with services.\n"
+msgstr "* Типът 'Общо облагане' се използва ако няма специален ред за облагане  'По вид сделка'.\n"
+"* Типът 'Директна продажба на стоки в ЕС' се използва за стандартни вътрешнообщостни сделки със стоки.\n"
+"* Типът 'Директна продажба на услуги в ЕС' се използва за стандартни вътрешнообщостни сделки със услуги.\n"
+"* Типът 'Тристранни сделки със стоки в ЕС' се използва за тристранни сделки със стоки при вътрешнообщностни сделки.\n"
+"* Типът 'Тристранни сделки с услуги в ЕС' се използва за тристранни сделки с услуги при вътрешнообщностни сделки.\n"
+"* Типът 'Представителни разходи' се използва при определяне на ДО за 'Данък върху представителни разходи'\n"
+"* Типът 'Социални разходи предоставени в натура' се използва при определяне на ДО за 'Данъка върху социалните разходи, предоставени в натура'\n"
+"* Типът 'Допълнител СО и застраховки Живот' се използва при определяне на ДО за 'Данъка върху социалните разходи за вноски (премии) за допълнителното социално осигуряване и застраховки Живот'\n"
+"* Типът 'Ваучери за храна' се използва при определяне на ДО за 'Данъка върху социалните разходи за ваучери за храна'\n"
+"* Типът 'Разходи в натура' се използва при определяне на ДО за 'данъка върху разходите в натура'\n"
 ""
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "01"
+msgstr "01"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "02"
+msgstr "02"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_lines_header
@@ -41,6 +71,7 @@ msgid "1 - 30 d."
 msgstr "1 - 30 d."
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_all_taxes
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_purchases_base
@@ -100,6 +131,7 @@ msgid "16"
 msgstr "16"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_sales_base
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_sales_sales_qweb
 msgid "17"
@@ -206,6 +238,11 @@ msgstr "<br/><span>ЕИК: </span>"
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_sales_base
 msgid "<br/><span>Период: </span>"
 msgstr "<br/><span>Период: </span>"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
+msgid "<span class=\"fa fa-compress\"/> Export All in ZIP"
+msgstr "<span class=\"fa fa-compress\"/> Export All in ZIP"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_buttons
@@ -592,11 +629,6 @@ msgid "<span>82</span>"
 msgstr "<span>82</span>"
 
 #. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
-msgid "<span>Booking to accounts</span>"
-msgstr "<span>Booking to accounts</span>"
-
-#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_base
 msgid "<span>Movement</span>:"
 msgstr "<span>Movement</span>:"
@@ -904,6 +936,7 @@ msgid "<span>Всичко начислен ДДС</span>"
 msgstr "<span>Всичко начислен ДДС</span>"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
 msgid "<span>Входящ №:</span>"
 msgstr "<span>Входящ №:</span>"
@@ -955,15 +988,6 @@ msgstr "<span>ДДС с право на пълен данъчен кредит</
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_purchases_purchases_qweb
 msgid "<span>ДДС с право на частичен данъчен кредит</span>"
 msgstr "<span>ДДС с право на частичен данъчен кредит</span>"
-
-#. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
-msgid "<span>ДЕКЛАРАЦИЯ VIES</span><br/>\n"
-"                    <span> булстат </span><br/>\n"
-"                    <span> дата </span><br/>"
-msgstr "<span>ДЕКЛАРАЦИЯ VIES</span><br/>\n"
-"                    <span> булстат </span><br/>\n"
-"                    <span> дата </span><br/>"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_sales_base
@@ -1119,6 +1143,7 @@ msgid "<span>Данък за внасяне от кл.50,</span>"
 msgstr "<span>Данък за внасяне от кл.50,</span>"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
 msgid "<span>Данъчен период:</span>"
 msgstr "<span>Данъчен период:</span>"
@@ -1316,6 +1341,7 @@ msgid "<span>Съгласно чл.92,</span>"
 msgstr "<span>Съгласно чл.92,</span>"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
 msgid "<span>ТД/офис:</span>"
 msgstr "<span>ТД/офис:</span>"
@@ -1417,12 +1443,15 @@ msgstr "<strong>ДО, подлежаща на облагане със ставк
 #: code:addons/account_financial_report/report/open_items_xlsx.py:21
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:21
 #: model:ir.model,name:account_financial_report.model_account_account
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_account_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_account_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_ids
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_account
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_account_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_ids
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_account
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_account
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_account_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_account
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_account_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_account_account_id
@@ -1433,7 +1462,8 @@ msgstr "<strong>ДО, подлежаща на облагане със ставк
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_ids
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_account_id
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_move_lines
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_lines
@@ -1443,9 +1473,17 @@ msgid "Account"
 msgstr "Сметка"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_account_code
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_account_code
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_account_code
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_account_code
 msgid "Account Code"
 msgstr "Account Code"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_account_detail
+msgid "Account Detail"
+msgstr "Account Detail"
 
 #. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_account_move
@@ -1453,26 +1491,84 @@ msgid "Account Entry"
 msgstr "Запис от сметка"
 
 #. module: account_financial_report
+#: model:ir.actions.act_window,name:account_financial_report.action_view_account_group_tree
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_account_group_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_account_group_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_account_group_ids
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_account_group_id
+#: model:ir.ui.menu,name:account_financial_report.menu_action_view_account_group_tree
 msgid "Account Group"
 msgstr "Група профили"
 
 #. module: account_financial_report
+#: selection:account.tag.report.wizard,based_on:0
+#: selection:report_account_tag,based_on:0
+msgid "Account Groups"
+msgstr "Групи профили"
+
+#. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:38
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_account_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_account_name
 #, python-format
 msgid "Account Name"
 msgstr "Account Name"
 
 #. module: account_financial_report
+#: model:ir.actions.act_window,name:account_financial_report.action_account_tag_report_wizard
+#: model:ir.ui.menu,name:account_financial_report.menu_account_tag_report_wizard
+msgid "Account TAG Report"
+msgstr "Account TAG Report"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_accaunt_tag_report_base
+msgid "Account TAG Report -"
+msgstr "Account TAG Report -"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.account_tag_report_wizard
+msgid "Account TAG Report Options"
+msgstr "Account TAG Report Options"
+
+#. module: account_financial_report
+#: model:ir.actions.report,name:account_financial_report.action_report_account_tag_report_qweb
+msgid "Account TAGs Report"
+msgstr "Account TAGs Report"
+
+#. module: account_financial_report
+#: model:ir.actions.report,name:account_financial_report.action_report_account_tag_report_html
+msgid "Account TAGs Report HTML"
+msgstr "Account TAGs Report HTML"
+
+#. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_account_account_tag
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_account_tag_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_account_tag_id
 msgid "Account Tag"
 msgstr "Етикет на сметка"
 
 #. module: account_financial_report
+#: selection:account.tag.report.wizard,based_on:0
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_account_tags_ids
+#: selection:report_account_tag,based_on:0
+msgid "Account Tags"
+msgstr "Етикети"
+
+#. module: account_financial_report
+#: model:ir.actions.client,name:account_financial_report.action_report_account_tag_report
+msgid "Account Tags Report"
+msgstr "Account Tags Report"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_account_type
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_account_type
 msgid "Account Type"
 msgstr "Вид сметка"
+
+#. module: account_financial_report
+#: model:ir.model.fields,help:account_financial_report.field_account_group_properties_user_type_id
+msgid "Account Type is used for information purpose, to generate country-specific legal reports, and set the rules to close a fiscal year and generate opening entries."
+msgstr "Типът на сметката има информативен характер и служи за извеждането на специфични за съответната страна, изисквани по закон справки и определянето на правила за закриване и откриване на фискална година, както и създаването на свързаните с това записи."
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:109
@@ -1505,8 +1601,9 @@ msgstr "Accounttags"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_centralize
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_centralize
 msgid "Activate centralization"
-msgstr "Activate centralization"
+msgstr "Използвай групиране по дневник и валута"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_age_120_days
@@ -1615,7 +1712,7 @@ msgid "Aged Partner Balance XLSX"
 msgstr "Aged Partner Balance XLSX"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:67
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:75
 #, python-format
 msgid "All"
 msgstr "Всички"
@@ -1663,6 +1760,11 @@ msgid "All posted entries"
 msgstr "All posted entries"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_properties_reconcile
+msgid "Allow Reconciliation"
+msgstr "Разрешаване на приравняване"
+
+#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 msgid "Amount Cur."
@@ -1671,6 +1773,7 @@ msgstr "Стойност във валута"
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:82
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_amount_currency
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_amount_currency
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_amount_currency
 #, python-format
 msgid "Amount Currency"
@@ -1700,17 +1803,21 @@ msgstr "Amount Total Due Currency"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:61
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #, python-format
 msgid "Amount cur."
 msgstr "Amount cur."
 
 #. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_account_analytic_tag
+msgid "Analytic Tags"
+msgstr "Аналитични етикети"
+
+#. module: account_financial_report
 #: selection:account.tax,tax_type_deal:0
-#: code:addons/account_financial_report/models/account.py:51
-#, python-format
 msgid "Automatic discovery"
-msgstr "Automatic discovery"
+msgstr "Общо облагане"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_bal
@@ -1718,18 +1825,29 @@ msgid "Bal"
 msgstr "Bal"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_balance
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_balance
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_balance
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_balance
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_balance
+#: model:ir.ui.view,arch_db:account_financial_report.report_accaunt_tag_report_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_all_taxes
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
+#: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_taxes
 msgid "Balance"
 msgstr "Баланс"
 
 #. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
-msgid "Balance Amount"
-msgstr "Balance Amount"
+#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:284
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:197
+#, python-format
+msgid "Bank"
+msgstr "Bank"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_base
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_base
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_base
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_base
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_base
@@ -1769,8 +1887,11 @@ msgid "Base Debit"
 msgstr "Base Debit"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_based_on
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_based_on
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_based_on
 #: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard_based_on
+#: model:ir.ui.view,arch_db:account_financial_report.report_account_tag_report_filters
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_filters
 msgid "Based On"
 msgstr "Based On"
@@ -1787,13 +1908,13 @@ msgid "Begin FY"
 msgstr "Begin FY"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/models/account.py:28
+#: code:addons/account_financial_report/models/account.py:69
 #, python-format
 msgid "Boot Tax base and tax"
 msgstr "Boot Tax base and tax"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/models/account.py:27
+#: code:addons/account_financial_report/models/account.py:68
 #, python-format
 msgid "Boot Tax base and tax EU deals"
 msgstr "Boot Tax base and tax EU deals"
@@ -1805,11 +1926,22 @@ msgid "Bulgarian Tax Tags"
 msgstr "Bulgarian Tax Tags"
 
 #. module: account_financial_report
+#: model:ir.actions.report,name:account_financial_report.vat_reports_zip
+msgid "Bundle VAT reports"
+msgstr "Bundle VAT reports"
+
+#. module: account_financial_report
+#: model:ir.actions.report,name:account_financial_report.vat_reports_vies
+msgid "Bundle VIES reports"
+msgstr "Bundle VIES reports"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_account_tag_csv_field
 msgid "CSV Column for net/tax"
 msgstr "CSV Column for net/tax"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.account_tag_report_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
@@ -1820,7 +1952,15 @@ msgid "Cancel"
 msgstr "Откажи"
 
 #. module: account_financial_report
+#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:283
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:196
+#, python-format
+msgid "Cash"
+msgstr "Cash"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_centralize
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralize
 msgid "Centralize"
 msgstr "Centralize"
 
@@ -1837,10 +1977,15 @@ msgid "Centralized"
 msgstr "Centralized"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/report/general_ledger.py:1437
+#: code:addons/account_financial_report/report/general_ledger.py:1520
 #, python-format
 msgid "Centralized Entries"
-msgstr "Centralized Entries"
+msgstr "Групирани по дневник и валута"
+
+#. module: account_financial_report
+#: model:ir.model.fields,help:account_financial_report.field_account_group_properties_reconcile
+msgid "Check this box if this account allows invoices & payments matching of journal items."
+msgstr "Поставете отметка в това квадратче, ако този профил позволява фактури и плащания, съответстващи на статии в дневника."
 
 #. module: account_financial_report
 #: selection:report_trial_balance,hierarchy_on:0
@@ -1854,8 +1999,16 @@ msgid "Child Groups"
 msgstr "Child Groups"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_type_ids
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_type_ids
+msgid "Choice journal type"
+msgstr "Choice journal type"
+
+#. module: account_financial_report
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:20
 #: code:addons/account_financial_report/report/vat_report_xlsx.py:17
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_code
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_code
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_code
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_code
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_code
@@ -1866,9 +2019,9 @@ msgstr "Child Groups"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_code
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_code
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_taxtag_code
+#: model:ir.ui.view,arch_db:account_financial_report.report_accaunt_tag_report_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_lines_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_base
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #, python-format
 msgid "Code"
 msgstr "Код"
@@ -1879,18 +2032,17 @@ msgid "Coefficient"
 msgstr "Coefficient"
 
 #. module: account_financial_report
-#: selection:account.account.tag,type_info:0
-msgid "Comany UIC"
-msgstr "Comany UIC"
-
-#. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:165
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_company_id
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_company_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_company_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_company_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_company_id
@@ -1908,9 +2060,20 @@ msgid "Company"
 msgstr "Фирма"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_company_currency_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_company_currency_id
 msgid "Company Currency"
 msgstr "Валута на фирмата"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_complete_code_prefix
+msgid "Complete Code Name"
+msgstr "Complete Code Name"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_complete_name
+msgid "Complete Name"
+msgstr "Пълно име"
 
 #. module: account_financial_report
 #: selection:report_trial_balance,hierarchy_on:0
@@ -1937,16 +2100,11 @@ msgstr "Computed Accounts: Use when the account group have codes\n"
 "        "
 
 #. module: account_financial_report
-#: selection:account.account.tag,type_info:0
-msgid "Contact name"
-msgstr "Contact name"
-
-#. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
 msgid "Cost\n"
-"                            center"
+"                                    center"
 msgstr "Cost\n"
-"                            center"
+"                                    center"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_cost_center
@@ -1955,21 +2113,28 @@ msgstr "Cost Center"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:29
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #, python-format
 msgid "Cost center"
 msgstr "Cost center"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/models/account.py:26
+#: code:addons/account_financial_report/models/account.py:67
 #, python-format
 msgid "Coupled tax"
 msgstr "Coupled tax"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_create_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_create_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_create_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_create_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_create_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_create_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_create_uid
@@ -2004,10 +2169,16 @@ msgid "Created by"
 msgstr "Създадено от"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_create_date
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_create_date
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_create_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_create_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_create_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_create_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_create_date
@@ -2046,7 +2217,10 @@ msgstr "Създадено на"
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:66
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:30
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:71
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_credit
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_credit
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_credit
@@ -2055,7 +2229,9 @@ msgstr "Създадено на"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_taxtag_credit
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_accaunt_tag_report_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_all_taxes
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
@@ -2113,7 +2289,8 @@ msgstr "Cumul Older"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:48
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #, python-format
 msgid "Cumul. Bal."
 msgstr "Cumul. Bal."
@@ -2123,7 +2300,8 @@ msgstr "Cumul. Bal."
 #: code:addons/account_financial_report/report/open_items_xlsx.py:37
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:45
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:86
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_lines
@@ -2151,6 +2329,7 @@ msgstr "Cur. Residual"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_currency_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_currency_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_currency_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_currency_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_currency_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_currency_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_account_currency_id
@@ -2164,6 +2343,7 @@ msgid "Currency"
 msgstr "Валута"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_currency_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_currency_name
 msgid "Currency Name"
 msgstr "Currency Name"
@@ -2183,13 +2363,15 @@ msgstr "Текущ"
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:20
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:25
 #: code:addons/account_financial_report/report/open_items_xlsx.py:18
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:76
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:84
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_move_line_date
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_move_lines
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_lines
@@ -2213,18 +2395,21 @@ msgstr "Date Due"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_date_from
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_date_from
+#: model:ir.ui.view,arch_db:account_financial_report.report_account_tag_report_filters
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_filters
 msgid "Date From"
-msgstr "Date From"
+msgstr "От дата"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_date_to
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_date_to
@@ -2232,6 +2417,7 @@ msgstr "Date From"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_date_to
+#: model:ir.ui.view,arch_db:account_financial_report.report_account_tag_report_filters
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_filters
 msgid "Date To"
 msgstr "Date To"
@@ -2252,9 +2438,11 @@ msgid "Date from"
 msgstr "Date from"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_date_range_id
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_date_range_id
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_date_range_id
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_date_range_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_date_range_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_date_range_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_date_range_id
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_date_range_id
@@ -2270,28 +2458,33 @@ msgstr "Отчетен период"
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_filters
 #, python-format
 msgid "Date range filter"
-msgstr "Date range filter"
+msgstr "Филтър за отчетен период"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_date_range_name
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_date_range_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_date_range_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_date_range_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_date_range_name
 #: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard_date_range_name
 msgid "Date range name"
-msgstr "Date range name"
+msgstr "Име на отчетния период"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/vat_report_xlsx.py:32
 #, python-format
 msgid "Date to"
-msgstr "Date to"
+msgstr "До дата"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:36
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:60
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:26
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:67
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_debit
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_debit
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_debit
@@ -2300,7 +2493,9 @@ msgstr "Date to"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_taxtag_debit
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_accaunt_tag_report_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_all_taxes
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
@@ -2309,11 +2504,6 @@ msgstr "Date to"
 #, python-format
 msgid "Debit"
 msgstr "Дебит"
-
-#. module: account_financial_report
-#: selection:account.account.tag,type_info:0
-msgid "Departament code"
-msgstr "Departament code"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:102
@@ -2330,15 +2520,23 @@ msgid "Detail Taxes"
 msgstr "Detail Taxes"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_account_detail
+msgid "Detail by account"
+msgstr "Detail by account"
+
+#. module: account_financial_report
 #: model:ir.model.fields,help:account_financial_report.field_account_tax_parent_type_tax_use
 msgid "Determines where the tax is selectable. Note : 'None' means a tax can't be used by itself, however it can still be used in a group."
 msgstr "Определя къде да бъде избран данъкът. Забележка: \"Няма\" означава, че даден данък не може да бъде използван сам по себе си, той все пак може да бъде използван в група."
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_display_name
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_display_name
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_display_name
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_aged_partner_balance_xlsx_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_general_ledger_xlsx_display_name
@@ -2347,6 +2545,9 @@ msgstr "Определя къде да бъде избран данъкът. З�
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_trial_balance_xlsx_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_vat_report_xlsx_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_account_financial_report_abstract_report_xlsx_display_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_display_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_display_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_display_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_display_name
@@ -2424,6 +2625,7 @@ msgid "Due date"
 msgstr "Падежна дата"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_date_to
 #: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard_date_to
 msgid "End Date"
@@ -2442,22 +2644,28 @@ msgstr "Ending\n"
 "                        balance"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/report/general_ledger_xlsx.py:180
+#: code:addons/account_financial_report/report/general_ledger_xlsx.py:191
 #: code:addons/account_financial_report/report/open_items_xlsx.py:118
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:38
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:53
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:79
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:94
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_ending_cumul
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_lines_header
 #, python-format
 msgid "Ending balance"
-msgstr "Ending balance"
+msgstr "Крайно салдо"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_lines_header
 msgid "Ending blance cur."
 msgstr "Ending blance cur."
+
+#. module: account_financial_report
+#: selection:account.tax,tax_type_deal:0
+msgid "Entertainment expenses"
+msgstr "Представителни разходи"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:177
@@ -2472,10 +2680,12 @@ msgstr "Entries sorted by"
 #: code:addons/account_financial_report/report/open_items_xlsx.py:19
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_entry
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_entry
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_entry
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_entry
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_move_line_entry
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_move_lines
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_lines
@@ -2484,10 +2694,21 @@ msgid "Entry"
 msgstr "Запис"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:75
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:83
 #, python-format
 msgid "Entry number"
 msgstr "Номер на вписване"
+
+#. module: account_financial_report
+#: selection:account.tax,tax_type_deal:0
+msgid "Expenses in kind"
+msgstr "Разходите в натура"
+
+#. module: account_financial_report
+#: code:addons/account_financial_report/report/abstract_report.py:72
+#, python-format
+msgid "Export"
+msgstr "Изнасяне"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_wizard
@@ -2495,6 +2716,7 @@ msgid "Export FillPDF"
 msgstr "Export FillPDF"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.account_tag_report_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
@@ -2505,6 +2727,7 @@ msgid "Export PDF"
 msgstr "Export PDF"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.account_tag_report_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
@@ -2515,6 +2738,12 @@ msgid "Export XLSX"
 msgstr "Export XLSX"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_account_tag_report_base_formpdf
+msgid "FY Report -"
+msgstr "FY Report -"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_fy_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_fy_date_from
 msgid "FY Start Date"
 msgstr "FY Start Date"
@@ -2540,7 +2769,15 @@ msgid "Fields"
 msgstr "Полета"
 
 #. module: account_financial_report
+#: model:ir.actions.report,name:account_financial_report.action_report_account_tag_report_fillpdf_html
+msgid "Fill FY Reports HTML"
+msgstr "Fill FY Reports HTML"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_fillpdf
@@ -2550,6 +2787,7 @@ msgstr "Полета"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_fillpdf
@@ -2625,10 +2863,20 @@ msgid "Filter analytic tags"
 msgstr "Filter analytic tags"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Filter by journals"
+msgstr "Filter by journals"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_cost_center_ids
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 msgid "Filter cost centers"
 msgstr "Filter cost centers"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Filter journal by type"
+msgstr "Filter journal by type"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_account_journal_ids
@@ -2741,6 +2989,7 @@ msgid "Foreign Currency"
 msgstr "Чужда валута"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_filters
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_filters
@@ -2757,12 +3006,15 @@ msgid "From: %s To: %s"
 msgstr "From: %s To: %s"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_fy_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_fy_date_from
 msgid "Fy Date From"
-msgstr "Fy Date From"
+msgstr "От дата за ФГ"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_fy_start_date
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_fy_start_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_fy_start_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_fy_start_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_fy_start_date
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_fy_start_date
@@ -2783,23 +3035,69 @@ msgstr "Главна счетоводна книга"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 msgid "General Ledger -"
-msgstr "General Ledger -"
+msgstr "Главна счетоводна книга -"
 
 #. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_general_ledger_report_wizard
 msgid "General Ledger Report Wizard"
-msgstr "General Ledger Report Wizard"
+msgstr "Помощник за изготвяне на Главна счетоводна книга"
+
+#. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_general_ledger_t_r_wizard
+msgid "General Ledger Report Wizard Journal types"
+msgstr "General Ledger Report Wizard Journal types"
 
 #. module: account_financial_report
 #: model:ir.actions.report,name:account_financial_report.action_report_general_ledger_xlsx
 msgid "General Ledger XLSX"
-msgstr "General Ledger XLSX"
+msgstr "Главна счетоводна книга XLSX"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 msgid "General Ledger can be computed only if selected company have only one unaffected earnings account."
 msgstr "General Ledger can be computed only if selected company have only one unaffected earnings account."
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Comany UIC"
+msgstr "Get Comany UIC"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Contact Address"
+msgstr "Get Contact Address"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Contact Address Postal code"
+msgstr "Get Contact Address Postal code"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Contact Address city"
+msgstr "Get Contact Address city"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Contact Represent code"
+msgstr "Get Contact Represent code"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Contact UIC"
+msgstr "Get Contact UIC"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Contact name"
+msgstr "Get Contact name"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
+msgid "Get Departament code"
+msgstr "Get Departament code"
 
 #. module: account_financial_report
 #: selection:account.account.tag,type_info:0
@@ -2873,10 +3171,18 @@ msgstr "Get partner name"
 
 #. module: account_financial_report
 #: selection:account.account.tag,type_info:0
+msgid "Get tax code e.g. VIES codes"
+msgstr "Get tax code e.g. VIES codes"
+
+#. module: account_financial_report
+#: selection:account.account.tag,type_info:0
 msgid "Get type document"
 msgstr "Get type document"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_group_by_period
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_group_by_period
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_group_by
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_group_by_period
 #: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard_group_by_period
 msgid "Group By"
@@ -2888,12 +3194,20 @@ msgid "Group Option"
 msgstr "Group Option"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_group_by
+msgid "Group by account"
+msgstr "Group by account"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_group_option
 msgid "Group entries by"
 msgstr "Групиране по"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_has_report_csv
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_has_report_csv
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_has_report_csv
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_has_report_csv
@@ -2903,6 +3217,7 @@ msgstr "Групиране по"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_has_report_csv
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_has_report_csv
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_has_report_csv
@@ -2932,6 +3247,9 @@ msgstr "Has Report Csv"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_has_report_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_has_report_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_has_report_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_has_report_fillpdf
@@ -2941,6 +3259,7 @@ msgstr "Has Report Csv"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_has_report_fillpdf
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_has_report_fillpdf
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_has_report_fillpdf
@@ -2970,6 +3289,9 @@ msgstr "Has Report Fillpdf"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_has_report_qweb
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_has_report_qweb
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_has_report_qweb
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_has_report_qweb
@@ -2979,6 +3301,7 @@ msgstr "Has Report Fillpdf"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_has_report_qweb
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_has_report_qweb
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_has_report_qweb
@@ -3008,6 +3331,9 @@ msgstr "Has Report Qweb"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_has_report_xml
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_has_report_xml
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_has_report_xml
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_has_report_xml
@@ -3017,6 +3343,7 @@ msgstr "Has Report Qweb"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_has_report_xml
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_has_report_xml
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_has_report_xml
@@ -3063,6 +3390,16 @@ msgid "Hide Account At 0"
 msgstr "Hide Account At 0"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_hide_account_on_0
+msgid "Hide Account On 0"
+msgstr "Hide Account On 0"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_hide_detail
+msgid "Hide Detail"
+msgstr "Hide Detail"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_hide_line
 msgid "Hide Line"
 msgstr "Hide Line"
@@ -3071,12 +3408,22 @@ msgstr "Hide Line"
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_hide_account_at_0
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_hide_account_at_0
 msgid "Hide account ending balance at 0"
-msgstr "Hide account ending balance at 0"
+msgstr "Скрий нулевите крайни салда"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_hide_account_on_0
+msgid "Hide account without movement"
+msgstr "Hide account without movement"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_hide_account_at_0
 msgid "Hide accounts at 0"
 msgstr "Hide accounts at 0"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_hide_detail
+msgid "Hide detailed lines"
+msgstr "Hide detailed lines"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_show_hierarchy_level
@@ -3091,10 +3438,19 @@ msgid "Hierarchy On"
 msgstr "Hierarchy On"
 
 #. module: account_financial_report
+#: code:addons/account_financial_report/models/account.py:43
+#, python-format
+msgid "I can't find a category for this account."
+msgstr "I can't find a category for this account."
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract_id
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_id
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_id
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_id
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_id
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_id
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_id
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_aged_partner_balance_xlsx_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_general_ledger_xlsx_id
@@ -3103,6 +3459,9 @@ msgstr "Hierarchy On"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_trial_balance_xlsx_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_vat_report_xlsx_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_account_financial_report_abstract_report_xlsx_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_id
@@ -3137,6 +3496,11 @@ msgid "ID"
 msgstr "ID"
 
 #. module: account_financial_report
+#: model:ir.model.fields,help:account_financial_report.field_account_analytic_tag_use_account_reports
+msgid "If checked The amount in this tag is added to account tags amount."
+msgstr "If checked The amount in this tag is added to account tags amount."
+
+#. module: account_financial_report
 #: model:ir.model.fields,help:account_financial_report.field_account_account_centralized
 msgid "If flagged, no details will be displayed in the General Ledger report (the webkit one only), only centralized amounts per period."
 msgstr "If flagged, no details will be displayed in the General Ledger report (the webkit one only), only centralized amounts per period."
@@ -3149,12 +3513,14 @@ msgstr "Initial\n"
 "                    balance"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_initial_balance
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_initial_balance
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_initial_balance
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_initial_balance
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_initial_balance
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_partner_initial_balance
 msgid "Initial Balance"
-msgstr "Начален баланс"
+msgstr "Начално салдо"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_initial_balance_foreign_currency
@@ -3162,30 +3528,35 @@ msgstr "Начален баланс"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_initial_balance_foreign_currency
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_partner_initial_balance_foreign_currency
 msgid "Initial Balance Foreign Currency"
-msgstr "Начален баланс в чужда валута"
+msgstr "Начално салдо в чужда валута"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_initial_credit
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_initial_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_initial_credit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_initial_credit
 msgid "Initial Credit"
-msgstr "Initial Credit"
+msgstr "НС Кредит"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_initial_debit
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_initial_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_initial_debit
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_initial_debit
 msgid "Initial Debit"
-msgstr "Initial Debit"
+msgstr "НС Дебит"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/report/general_ledger_xlsx.py:168
+#: code:addons/account_financial_report/report/general_ledger_xlsx.py:179
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:22
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:49
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:63
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:90
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_initial_balance
 #, python-format
 msgid "Initial balance"
-msgstr "Initial balance"
+msgstr "Начално салдо"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_lines_header
@@ -3201,7 +3572,7 @@ msgstr "Is Partner Account"
 #: code:addons/account_financial_report/report/aged_partner_balance_xlsx.py:66
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:22
 #: code:addons/account_financial_report/report/open_items_xlsx.py:20
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:82
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:90
 #: model:ir.actions.client,name:account_financial_report.action_report_journal_ledger
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_journal
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_journal
@@ -3210,11 +3581,18 @@ msgstr "Is Partner Account"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_move_line_journal
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_journal_ids
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_move_lines
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_lines
 #, python-format
 msgid "Journal"
 msgstr "Дневник"
+
+#. module: account_financial_report
+#: selection:account.tag.report.wizard,based_on:0
+#: selection:report_account_tag,based_on:0
+msgid "Journal Based Account Tags"
+msgstr "Journal Based Account Tags"
 
 #. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_account_move_line
@@ -3243,9 +3621,19 @@ msgid "Journal Ledger Report Wizard"
 msgstr "Journal Ledger Report Wizard"
 
 #. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_journal_ledger_t_r_wizard
+msgid "Journal Ledger Report Wizard Journal types"
+msgstr "Journal Ledger Report Wizard Journal types"
+
+#. module: account_financial_report
 #: model:ir.actions.report,name:account_financial_report.action_report_journal_ledger_xlsx
 msgid "Journal Ledger XLSX"
 msgstr "Хронологичен опис XLSX"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
+msgid "Journal types"
+msgstr "Journal types"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:181
@@ -3258,6 +3646,7 @@ msgstr "Дневници"
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_label
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_label
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_label
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_label
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_move_line_label
 msgid "Label"
@@ -3265,9 +3654,12 @@ msgstr "Етикет"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_financial_report_abstract___last_update
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard___last_update
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard___last_update
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_aged_partner_balance_xlsx___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_general_ledger_xlsx___last_update
@@ -3276,6 +3668,9 @@ msgstr "Етикет"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_trial_balance_xlsx___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_a_f_r_report_vat_report_xlsx___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_account_financial_report_abstract_report_xlsx___last_update
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag___last_update
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups___last_update
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account___last_update
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line___last_update
@@ -3310,10 +3705,16 @@ msgid "Last Modified on"
 msgstr "Последно обновено на"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_write_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_write_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_write_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_write_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_write_uid
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_write_uid
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_write_uid
@@ -3348,10 +3749,16 @@ msgid "Last Updated by"
 msgstr "Последно обновено от"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_aged_partner_balance_wizard_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_report_wizard_write_date
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_write_date
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_write_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_write_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_write_date
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_line_write_date
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_write_date
@@ -3418,6 +3825,20 @@ msgid "Matching Number"
 msgstr "Съответстващ номер"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_analytic_tag_use_account_reports
+msgid "Merge with account tags"
+msgstr "Merge with account tags"
+
+#. module: account_financial_report
+#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:285
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:198
+#, python-format
+msgid "Miscellaneous"
+msgstr "Разни"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_month
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_month
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_month
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_month
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_month
@@ -3426,9 +3847,31 @@ msgid "Month"
 msgstr "Month"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_move_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_move_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_move_id
 msgid "Move"
 msgstr "Преместване"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_move_balance
+msgid "Move Balance"
+msgstr "Move Balance"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_move_balance_foreign_currency
+msgid "Move Balance Foreign Currency"
+msgstr "Move Balance Foreign Currency"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_move_credit
+msgid "Move Credit"
+msgstr "Move Credit"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_move_debit
+msgid "Move Debit"
+msgstr "Move Debit"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_move_line_move_line_id
@@ -3446,7 +3889,13 @@ msgstr "Ред с преместване"
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_move_target
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_target
 msgid "Move Target"
-msgstr "Счетоводни записи"
+msgstr "Статус на МО"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_moves
+msgid "Movement"
+msgstr "Movement"
 
 #. module: account_financial_report
 #: model:ir.model.fields,help:account_financial_report.field_report_open_items_partner_fy_credit
@@ -3467,6 +3916,11 @@ msgstr "Движения"
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:97
 #: code:addons/account_financial_report/report/vat_report_xlsx.py:18
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_name
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_name
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_partner_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_name
@@ -3484,6 +3938,7 @@ msgstr "Движения"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_name
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_taxtag_name
+#: model:ir.ui.view,arch_db:account_financial_report.report_accaunt_tag_report_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_all_taxes
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_taxes
@@ -3495,6 +3950,8 @@ msgstr "Име"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/vat_report_xlsx.py:19
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_net
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_net
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_net
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_net
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_net
@@ -3517,7 +3974,7 @@ msgid "No"
 msgstr "Не"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:83
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:91
 #, python-format
 msgid "No group"
 msgstr "Без групиране"
@@ -3536,8 +3993,8 @@ msgid "No limit"
 msgstr "No limit"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/report/general_ledger.py:762
-#: code:addons/account_financial_report/report/general_ledger.py:1141
+#: code:addons/account_financial_report/report/general_ledger.py:833
+#: code:addons/account_financial_report/report/general_ledger.py:1215
 #: code:addons/account_financial_report/report/open_items.py:559
 #: code:addons/account_financial_report/report/open_items.py:588
 #: code:addons/account_financial_report/report/open_items.py:887
@@ -3551,7 +4008,7 @@ msgid "None"
 msgstr "Няма"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:69
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:77
 #, python-format
 msgid "Not Posted"
 msgstr "Неосчетоводени"
@@ -3566,6 +4023,17 @@ msgstr "Not due"
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_not_only_one_unaffected_earnings_account
 msgid "Not only one unaffected earnings account"
 msgstr "Not only one unaffected earnings account"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_max_counter
+msgid "Number of digits"
+msgstr "Number of digits"
+
+#. module: account_financial_report
+#: code:addons/account_financial_report/models/account.py:46
+#, python-format
+msgid "Number of digits characters in the code is not allowed."
+msgstr "Number of digits characters in the code is not allowed."
 
 #. module: account_financial_report
 #: model:ir.ui.menu,name:account_financial_report.menu_oca_reports
@@ -3665,6 +4133,11 @@ msgid "Original"
 msgstr "Original"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_account_tag_pdf_field_balance
+msgid "PDF Field for balance"
+msgstr "PDF Field for balance"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_account_tag_pdf_field_net
 msgid "PDF Field for net"
 msgstr "PDF Field for net"
@@ -3675,11 +4148,14 @@ msgid "PDF Field for tax"
 msgstr "PDF Field for tax"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_account_account_group_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_parent_id
 msgid "Parent"
 msgstr "Основна"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_parent_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_parent_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_parent_id
 #: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard_parent_id
 msgid "Parent Tag"
@@ -3709,7 +4185,10 @@ msgstr "Parent Type Tax Use"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_partner_partner_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_partner_ids
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_partner
+#: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_partner_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_partner_partner_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_partner
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_partner_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_partner
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_partner_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_account_partner_ids
@@ -3721,7 +4200,8 @@ msgstr "Parent Type Tax Use"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_taxtag_partner_id
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_lines_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_move_lines
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_lines
@@ -3738,16 +4218,15 @@ msgstr "Partner\n"
 "                    cumul aged balance"
 
 #. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_vies_qweb
 msgid "Partner Code"
 msgstr "Partner Code"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/report/general_ledger_xlsx.py:165
+#: code:addons/account_financial_report/report/general_ledger_xlsx.py:176
 #, python-format
 msgid "Partner Initial balance"
-msgstr "Partner Initial balance"
+msgstr "Начално салдо на контрагент"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_partner_partner_move_line_ids
@@ -3761,16 +4240,21 @@ msgid "Partner cumul aged balance"
 msgstr "Partner cumul aged balance"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/report/general_ledger_xlsx.py:177
+#: code:addons/account_financial_report/report/general_ledger_xlsx.py:188
 #: code:addons/account_financial_report/report/open_items_xlsx.py:114
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_ending_cumul
 #: model:ir.ui.view,arch_db:account_financial_report.report_open_items_ending_cumul
 #, python-format
 msgid "Partner ending balance"
-msgstr "Partner ending balance"
+msgstr "Крайно салдо на контрагент"
 
 #. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
+msgid "Partner initial balance"
+msgstr "Partner initial balance"
+
+#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_vies_qweb
 msgid "Partner name"
 msgstr "Partner name"
@@ -3787,6 +4271,11 @@ msgstr "Payable Accounts Only"
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_payable_vat_only
 msgid "Payable Vat Only"
 msgstr "Payable Vat Only"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_pdf_field_balance
+msgid "Pdf Field Balance"
+msgstr "Pdf Field Balance"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_pdf_field_net
@@ -3863,29 +4352,34 @@ msgid "Please checked it if is refund or discount"
 msgstr "Please checked it if is refund or discount"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:68
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:76
 #, python-format
 msgid "Posted"
 msgstr "Осчетоводени"
 
 #. module: account_financial_report
-#: selection:account.tax,tax_type_deal:0
-#: code:addons/account_financial_report/models/account.py:52
+#: code:addons/account_financial_report/report/abstract_report.py:71
 #, python-format
+msgid "Print"
+msgstr "Печат"
+
+#. module: account_financial_report
+#: selection:account.tax,tax_type_deal:0
 msgid "Product direct selling"
-msgstr "Product direct selling"
+msgstr "Директна продажба на стоки в ЕС"
 
 #. module: account_financial_report
 #: selection:account.tax,tax_type_deal:0
-#: code:addons/account_financial_report/models/account.py:54
-#, python-format
 msgid "Product triangles deals"
-msgstr "Product triangles deals"
+msgstr "Тристранни сделки със стоки в ЕС"
 
 #. module: account_financial_report
+#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:282
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:195
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_base_tax
+#, python-format
 msgid "Purchase"
-msgstr "Поръчка"
+msgstr "Покупка"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_all
@@ -3898,6 +4392,8 @@ msgid "Purchases"
 msgstr "Покупки"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_quarter
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_quarter
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_quarter
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_quarter
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_quarter
@@ -3907,7 +4403,8 @@ msgstr "Quarter"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:35
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #, python-format
 msgid "Rec."
 msgstr "Rec."
@@ -3927,7 +4424,6 @@ msgstr "Receivable Vat Only"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_aged_partner_balance_move_lines
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
 msgid "Ref -\n"
 "                        Label"
 msgstr "Ref -\n"
@@ -3938,6 +4434,8 @@ msgstr "Ref -\n"
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:28
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:50
 #: code:addons/account_financial_report/report/open_items_xlsx.py:23
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #, python-format
@@ -3945,13 +4443,21 @@ msgid "Ref - Label"
 msgstr "REF - Описание"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_analytic_tag_code
+msgid "Reference"
+msgstr "Означение"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_move_use_refund
 msgid "Refund/Discount"
 msgstr "Refund/Discount"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_report_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_report_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_aged_partner_balance_account_report_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_account_report_id
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_report_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_report_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_report_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_report_id
@@ -3979,6 +4485,13 @@ msgid "Report Account"
 msgstr "Report Account"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_report_c_move_line_ids
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_report_c_move_line_ids
+msgid "Report C Move Line"
+msgstr "Report C Move Line"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_report_journal_ledger_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_report_journal_ledger_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_report_journal_ledger_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_report_journal_ledger_id
@@ -3992,6 +4505,7 @@ msgid "Report Journal Ledger Tax Line"
 msgstr "Report Journal Ledger Tax Line"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_report_move_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_report_move_ids
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_report_move_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_report_move_ids
@@ -4041,13 +4555,15 @@ msgid "Residual"
 msgstr "Остатък"
 
 #. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_vies_qweb
 msgid "SERVICE Name"
 msgstr "SERVICE Name"
 
 #. module: account_financial_report
+#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:281
+#: code:addons/account_financial_report/wizard/journal_ledger_wizard.py:194
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_base_tax
+#, python-format
 msgid "Sale"
 msgstr "Продажба"
 
@@ -4062,23 +4578,24 @@ msgid "Sales Report"
 msgstr "Sales Report"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_account_section_group_id
+msgid "Section Group"
+msgstr "Section Group"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_account_sequence
 msgid "Sequence"
 msgstr "Последователност"
 
 #. module: account_financial_report
 #: selection:account.tax,tax_type_deal:0
-#: code:addons/account_financial_report/models/account.py:53
-#, python-format
 msgid "Service direct selling"
-msgstr "Service direct selling"
+msgstr "Директна продажба на услуги в ЕС"
 
 #. module: account_financial_report
 #: selection:account.tax,tax_type_deal:0
-#: code:addons/account_financial_report/models/account.py:55
-#, python-format
 msgid "Service triangles deals"
-msgstr "Service triangles deals"
+msgstr "Тристранни сделки с услуги в ЕС"
 
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:86
@@ -4113,10 +4630,15 @@ msgid "Show Move Line Details"
 msgstr "Show Move Line Details"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_tag_show_movement
+msgid "Show Movement"
+msgstr "Show Movement"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_trial_balance_show_partner_details
 #: model:ir.model.fields,field_description:account_financial_report.field_trial_balance_report_wizard_show_partner_details
 msgid "Show Partner Details"
-msgstr "Show Partner Details"
+msgstr "Данни на клиента"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_show_all_ob
@@ -4137,6 +4659,11 @@ msgid "Show analytic tags"
 msgstr "Show analytic tags"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_show_movement
+msgid "Show debit and credit"
+msgstr "Show debit and credit"
+
+#. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:97
 #: code:addons/account_financial_report/report/open_items_xlsx.py:64
 #: code:addons/account_financial_report/report/trial_balance_xlsx.py:111
@@ -4153,6 +4680,16 @@ msgid "Show more column"
 msgstr "Show more column"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_display_on_report
+msgid "Show on report"
+msgstr "Show on report"
+
+#. module: account_financial_report
+#: selection:account.tax,tax_type_deal:0
+msgid "Social expenses provided in kind"
+msgstr "Социални разходи предоставени в натура"
+
+#. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_sort_option
 msgid "Sort Option"
 msgstr "Sort Option"
@@ -4163,6 +4700,7 @@ msgid "Sort entries by"
 msgstr "Подреди записи по"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_tag_report_wizard_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_open_items_report_wizard_date_from
 #: model:ir.model.fields,field_description:account_financial_report.field_vat_report_wizard_date_from
 msgid "Start Date"
@@ -4176,7 +4714,8 @@ msgstr "Начална дата"
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:32
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_tags
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #, python-format
 msgid "Tags"
 msgstr "Етикети"
@@ -4206,6 +4745,7 @@ msgstr "Target moves filter"
 #. module: account_financial_report
 #: code:addons/account_financial_report/report/vat_report_xlsx.py:23
 #: model:ir.model,name:account_financial_report.model_account_tax
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_tax_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_journal_tax_line_tax_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_tax_id
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_report_tax_line_tax_id
@@ -4306,19 +4846,19 @@ msgid "Tax Tags with VAT number grouping (VIES)"
 msgstr "Tax Tags with VAT number grouping (VIES)"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/models/account.py:23
+#: code:addons/account_financial_report/models/account.py:64
 #, python-format
 msgid "Tax base"
 msgstr "Данъчна основа"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/models/account.py:25
+#: code:addons/account_financial_report/models/account.py:66
 #, python-format
 msgid "Tax base (credit)"
 msgstr "Tax base (credit)"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/models/account.py:24
+#: code:addons/account_financial_report/models/account.py:65
 #, python-format
 msgid "Tax base (debit)"
 msgstr "Tax base (debit)"
@@ -4326,7 +4866,6 @@ msgstr "Tax base (debit)"
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_base_tax
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_vies_qweb
 msgid "Tax base for EU/Deal"
 msgstr "Tax base for EU/Deal"
@@ -4341,7 +4880,8 @@ msgstr "Tax positions"
 #: code:addons/account_financial_report/report/general_ledger_xlsx.py:24
 #: code:addons/account_financial_report/report/journal_ledger_xlsx.py:55
 #: model:ir.ui.view,arch_db:account_financial_report.account_tag_view_bg_form
-#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_lines
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal_table_header
 #, python-format
@@ -4350,6 +4890,7 @@ msgstr "Данъци"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_general_ledger_move_line_taxes_description
+#: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_centralization_move_line_taxes_description
 #: model:ir.model.fields,field_description:account_financial_report.field_report_journal_ledger_move_line_taxes_description
 msgid "Taxes Description"
 msgstr "Taxes Description"
@@ -4379,13 +4920,13 @@ msgid "Text"
 msgstr "Текст"
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:160
+#: code:addons/account_financial_report/wizard/general_ledger_wizard.py:176
 #, python-format
 msgid "The Company in the General Ledger Report Wizard and in Date Range must be the same."
 msgstr "The Company in the General Ledger Report Wizard and in Date Range must be the same."
 
 #. module: account_financial_report
-#: code:addons/account_financial_report/wizard/open_items_wizard.py:153
+#: code:addons/account_financial_report/wizard/open_items_wizard.py:159
 #, python-format
 msgid "The Company in the Open Item Wizard and in Date Range must be the same."
 msgstr "The Company in the Open Item Wizard and in Date Range must be the same."
@@ -4394,9 +4935,10 @@ msgstr "The Company in the Open Item Wizard and in Date Range must be the same."
 #: code:addons/account_financial_report/wizard/trial_balance_wizard.py:163
 #, python-format
 msgid "The Company in the Trial Balance Report Wizard and in Date Range must be the same."
-msgstr "The Company in the Trial Balance Report Wizard and in Date Range must be the same."
+msgstr "Периодът и фирмата за изготвянето на временния баланс трябва да са еднакви. "
 
 #. module: account_financial_report
+#: code:addons/account_financial_report/wizard/account_tag_report_wizard.py:77
 #: code:addons/account_financial_report/wizard/vat_report_wizard.py:78
 #, python-format
 msgid "The Company in the Vat Report Wizard and in Date Range must be the same."
@@ -4407,6 +4949,11 @@ msgstr "The Company in the Vat Report Wizard and in Date Range must be the same.
 #, python-format
 msgid "The hierarchy level to filter on must be greater than 0."
 msgstr "The hierarchy level to filter on must be greater than 0."
+
+#. module: account_financial_report
+#: selection:account.tax,tax_type_deal:0
+msgid "The social expenses of food vouchers"
+msgstr "Социалните разходи за ваучери за храна"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_filters
@@ -4437,27 +4984,32 @@ msgstr "Total Open balance"
 #: model:ir.ui.menu,name:account_financial_report.menu_trial_balance_wizard
 #, python-format
 msgid "Trial Balance"
-msgstr "Пробен баланс"
+msgstr "Временен баланс"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_trial_balance_base
 msgid "Trial Balance -"
-msgstr "Trial Balance -"
+msgstr "Временен баланс -"
 
 #. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_trial_balance_report_wizard
 msgid "Trial Balance Report Wizard"
-msgstr "Trial Balance Report Wizard"
+msgstr "Помощни за изготвяне на временен баланс"
 
 #. module: account_financial_report
 #: model:ir.actions.report,name:account_financial_report.action_report_trial_balance_xlsx
 msgid "Trial Balance XLSX"
-msgstr "Trial Balance XLSX"
+msgstr "Временен баланс XLSX"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.trial_balance_wizard
 msgid "Trial Balance can be computed only if selected company have only one unaffected earnings account."
 msgstr "Trial Balance can be computed only if selected company have only one unaffected earnings account."
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_account_group_properties_user_type_id
+msgid "Type"
+msgstr "Тип"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_account_tag_type_info
@@ -4478,8 +5030,8 @@ msgstr "Type Taxes"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_account_tax_tax_type_deal
-msgid "Type deal"
-msgstr "Type deal"
+msgid "Type deal from taxing view"
+msgstr "Тип на сделката в контекста на облагане на разхода"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_report_open_items_accounts_only
@@ -4492,16 +5044,47 @@ msgid "Unaffected Earnings Account"
 msgstr "Unaffected Earnings Account"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_general_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_vies_qweb
 msgid "Until:"
-msgstr "Until:"
+msgstr "До:"
 
 #. module: account_financial_report
 #: model:ir.model.fields,help:account_financial_report.field_general_ledger_report_wizard_hide_account_at_0
 #: model:ir.model.fields,help:account_financial_report.field_open_items_report_wizard_hide_account_at_0
 msgid "Use this filter to hide an account or a partner with an ending balance at 0. If partners are filtered, debits and credits totals will not match the trial balance."
-msgstr "Use this filter to hide an account or a partner with an ending balance at 0. If partners are filtered, debits and credits totals will not match the trial balance."
+msgstr "Използвайте филтъра за да скрие сметките или салдата на партньорите с нулево крайно салдо. Ако партньорите са филтрирани, дебитните и кредитните обороти няма да се показват."
+
+#. module: account_financial_report
+#: model:ir.model.fields,help:account_financial_report.field_general_ledger_report_wizard_hide_account_on_0
+msgid "Use this filter to hide an account or a partner without movement. If partners are filtered, debits and credits totals will not match the trial balance."
+msgstr "Use this filter to hide an account or a partner without movement. If partners are filtered, debits and credits totals will not match the trial balance."
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Used accounts"
+msgstr "Used accounts"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Used journals"
+msgstr "Used journals"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Used partners"
+msgstr "Used partners"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Used tags"
+msgstr "Used tags"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
+msgid "Used types journal"
+msgstr "Used types journal"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_base_tax
@@ -4514,7 +5097,6 @@ msgid "VAT Declation"
 msgstr "VAT Declation"
 
 #. module: account_financial_report
-#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
 #: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_vies_qweb
 msgid "VAT Id"
 msgstr "VAT Id"
@@ -4563,6 +5145,11 @@ msgid "VAT Report sales"
 msgstr "Дневник на продажбите (ДДС)"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "VIES"
+msgstr "VIES"
+
+#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_all
 msgid "VIES Report"
 msgstr "VIES Report"
@@ -4573,6 +5160,7 @@ msgid "VIES Report -"
 msgstr "VIES Report -"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.account_tag_report_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
@@ -4585,7 +5173,7 @@ msgstr "Изглед"
 #. module: account_financial_report
 #: model:ir.model.fields,help:account_financial_report.field_trial_balance_report_wizard_hide_account_at_0
 msgid "When this option is enabled, the trial balance will not display accounts that have initial balance = debit = credit = end balance = 0"
-msgstr "When this option is enabled, the trial balance will not display accounts that have initial balance = debit = credit = end balance = 0"
+msgstr "Ако тази опция е избрана, временния баланс няма да показва сметки, които има за начално салдо = дебит = кредит = крайно салдо = 0"
 
 #. module: account_financial_report
 #: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_report_wizard_with_account_name
@@ -4616,21 +5204,26 @@ msgid "Xml Tag"
 msgstr "Xml Tag"
 
 #. module: account_financial_report
+#: selection:report_account_tag,group_by_period:0
 #: selection:report_vat_report,group_by_period:0
 msgid "YEAR-MONTH"
 msgstr "YEAR-MONTH"
 
 #. module: account_financial_report
+#: selection:report_account_tag,group_by_period:0
 #: selection:report_vat_report,group_by_period:0
 msgid "YEAR-QUARTER"
 msgstr "YEAR-QUARTER"
 
 #. module: account_financial_report
+#: selection:report_account_tag,group_by_period:0
 #: selection:report_vat_report,group_by_period:0
 msgid "YEAR-QUARTER-MONTH"
 msgstr "YEAR-QUARTER-MONTH"
 
 #. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_groups_year
+#: model:ir.model.fields,field_description:account_financial_report.field_report_account_report_tag_year
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_account_taxtag_year
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_groups_year
 #: model:ir.model.fields,field_description:account_financial_report.field_report_vat_report_tax_year
@@ -4639,16 +5232,19 @@ msgid "Year"
 msgstr "Година"
 
 #. module: account_financial_report
+#: selection:account.tag.report.wizard,group_by_period:0
 #: selection:vat.report.wizard,group_by_period:0
 msgid "Year-Month"
 msgstr "Year-Month"
 
 #. module: account_financial_report
+#: selection:account.tag.report.wizard,group_by_period:0
 #: selection:vat.report.wizard,group_by_period:0
 msgid "Year-Quarter"
 msgstr "Year-Quarter"
 
 #. module: account_financial_report
+#: selection:account.tag.report.wizard,group_by_period:0
 #: selection:vat.report.wizard,group_by_period:0
 msgid "Year-Quarter-Mount"
 msgstr "Year-Quarter-Mount"
@@ -4670,11 +5266,53 @@ msgid "account.group"
 msgstr "account.group"
 
 #. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_account_tag_report_wizard
+msgid "account.tag.report.wizard"
+msgstr "account.tag.report.wizard"
+
+#. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_account_financial_report_abstract
 msgid "account_financial_report_abstract"
 msgstr "account_financial_report_abstract"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "k1"
+msgstr "k1"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "k2"
+msgstr "k2"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "k3"
+msgstr "k3"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "k4"
+msgstr "k4"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "k5"
+msgstr "k5"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "k6"
+msgstr "k6"
+
+#. module: account_financial_report
+#: model:ir.model.fields,field_description:account_financial_report.field_general_ledger_t_r_wizard_code
+#: model:ir.model.fields,field_description:account_financial_report.field_journal_ledger_t_r_wizard_code
+msgid "key"
+msgstr "key"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.account_tag_report_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.aged_partner_balance_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.general_ledger_wizard
 #: model:ir.ui.view,arch_db:account_financial_report.journal_ledger_wizard
@@ -4718,6 +5356,21 @@ msgstr "report.a_f_r.report_vat_report_xlsx"
 #: model:ir.model,name:account_financial_report.model_report_account_financial_report_abstract_report_xlsx
 msgid "report.account_financial_report.abstract_report_xlsx"
 msgstr "report.account_financial_report.abstract_report_xlsx"
+
+#. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_report_account_report_tag
+msgid "report_account_report_tag"
+msgstr "report_account_report_tag"
+
+#. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_report_account_report_tag_groups
+msgid "report_account_report_tag_groups"
+msgstr "report_account_report_tag_groups"
+
+#. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_report_account_tag
+msgid "report_account_tag"
+msgstr "report_account_tag"
 
 #. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_report_aged_partner_balance
@@ -4768,6 +5421,11 @@ msgstr "report_general_ledger_partner"
 #: model:ir.model,name:account_financial_report.model_report_journal_ledger
 msgid "report_journal_ledger"
 msgstr "report_journal_ledger"
+
+#. module: account_financial_report
+#: model:ir.model,name:account_financial_report.model_report_journal_ledger_centralization_move_line
+msgid "report_journal_ledger_centralization_move_line"
+msgstr "report_journal_ledger_centralization_move_line"
 
 #. module: account_financial_report
 #: model:ir.model,name:account_financial_report.model_report_journal_ledger_journal
@@ -4860,6 +5518,11 @@ msgid "report_vat_report_taxtag"
 msgstr "report_vat_report_taxtag"
 
 #. module: account_financial_report
+#: selection:account.tax,tax_type_deal:0
+msgid "social expenses for contributions (premiums) for additional social insurance and \"Life\""
+msgstr "социалните разходи за вноски (премии) за допълнителното социално осигуряване и застраховки \"Живот\""
+
+#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_base_qweb
 #: model:ir.ui.view,arch_db:account_financial_report.report_journal_ledger_journal
 msgid "to"
@@ -4895,15 +5558,55 @@ msgid "width: 8.11%;"
 msgstr "width: 8.11%;"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "А. Данни за регистрираното лице"
+msgstr "А. Данни за регистрираното лице"
+
+#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_qweb
 msgid "А.Данни за регистрираното лице"
 msgstr "А.Данни за регистрираното лице"
 
 #. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Адрес (кв., ж.к., ул. №)"
+msgstr "Адрес (кв., ж.к., ул. №)"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Адрес за кореспонденция"
+msgstr "Адрес за кореспонденция"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Адрес за кореспонденция:"
+msgstr "Адрес за кореспонденция:"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Б. Данни за лицето, подаващо декларацията:"
+msgstr "Б. Данни за лицето, подаващо декларацията:"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "В качеството на"
+msgstr "В качеството на"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "В. Извършени вътреобщностни доставки на стоки, доставки на стоки като посредник в тристранна операция, както и доставка на услуги по чл. 21, ал. 2 ЗДДС с място на изпълнение на територията на друга държава членка, по които получатели са данъчно задължени, регистрирани за целите на ДДС лица, в друга държава членка."
+msgstr "В. Извършени вътреобщностни доставки на стоки, доставки на стоки като посредник в тристранна операция, както и доставка на услуги по чл. 21, ал. 2 ЗДДС с място на изпълнение на територията на друга държава членка, по които получатели са данъчно задължени, регистрирани за целите на ДДС лица, в друга държава членка."
+
+#. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
 msgid "ДАНЪК ВЪРХУ ДОБАВЕНАТА СТОЙНОСТ"
 msgstr "ДАНЪК ВЪРХУ ДОБАВЕНАТА СТОЙНОСТ"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "ДЕКЛАРАЦИЯ"
+msgstr "ДЕКЛАРАЦИЯ"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_purchases_base
@@ -4915,6 +5618,66 @@ msgstr "ДНЕВНИК НА ПОКУПКИТЕ"
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_sales_sales_qweb
 msgid "ДНЕВНИК НА ПРОДАЖБИТЕ"
 msgstr "ДНЕВНИК НА ПРОДАЖБИТЕ"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Данъчен период, през който данъкът е станал изискуем* (мм/гггг)"
+msgstr "Данъчен период, през който данъкът е станал изискуем* (мм/гггг)"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Данъчна основа - общо в лева"
+msgstr "Данъчна основа - общо в лева"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Данъчна основа в лв."
+msgstr "Данъчна основа в лв."
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Данъчна основа на ВОД"
+msgstr "Данъчна основа на ВОД"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "ЕГН/ЛНЧ/служебен номер от регистър на НАП"
+msgstr "ЕГН/ЛНЧ/служебен номер от регистър на НАП"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "ИН по ДДС на получателя/придобиващия (вкл. знака)"
+msgstr "ИН по ДДС на получателя/придобиващия (вкл. знака)"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Идентификационен номер по ДДС BG"
+msgstr "Идентификационен номер по ДДС BG"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Име"
+msgstr "Име"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Име/наименование"
+msgstr "Име/наименование"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Населено място (гр./с.)"
+msgstr "Населено място (гр./с.)"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Общ брой редове в раздел \"В\" на декларацията"
+msgstr "Общ брой редове в раздел \"В\" на декларацията"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "Пощенски код"
+msgstr "Пощенски код"
 
 #. module: account_financial_report
 #: model:ir.ui.view,arch_db:account_financial_report.vat_report_deklar_base
@@ -4957,4 +5720,29 @@ msgid "СПРАВКА-ДЕКЛАРАЦИЯ<br/>\n"
 "                                ДАНЪК ВЪРХУ ДОБАВЕНАТА СТОЙНОСТ"
 msgstr "СПРАВКА-ДЕКЛАРАЦИЯ<br/>\n"
 "                                ДАНЪК ВЪРХУ ДОБАВЕНАТА СТОЙНОСТ"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "в това число"
+msgstr "в това число"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "вътреобщностни доставки на стоки"
+msgstr "вътреобщностни доставки на стоки"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "доставка на услуги по чл. 21, ал. 2 ЗДДС с място на изпълнение на територията на друга държава членка"
+msgstr "доставка на услуги по чл. 21, ал. 2 ЗДДС с място на изпълнение на територията на друга държава членка"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "доставки на стоки като посредник в тристранна операция"
+msgstr "доставки на стоки като посредник в тристранна операция"
+
+#. module: account_financial_report
+#: model:ir.ui.view,arch_db:account_financial_report.report_vat_report_vies_base
+msgid "№ на ред"
+msgstr "№ на ред"
 

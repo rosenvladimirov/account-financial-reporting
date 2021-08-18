@@ -219,7 +219,7 @@
                             <a t-att-data-active-id="line.move_line_id.id"
                                t-att-data-res-model="'account.move.line'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <!--## We don't use t-field because it throws an error on click -->
                             <t t-esc="line.date" t-options="{'widget': 'date'}"/></a>
                         </span>
@@ -230,7 +230,7 @@
                             <a t-att-data-active-id="line.move_line_id.move_id.id"
                                t-att-data-res-model="'account.move'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <t t-raw="line.entry"/></a>
                         </span>
                     </div>
@@ -240,7 +240,7 @@
                             <a t-att-data-active-id="line.move_line_id.move_id.journal_id.id"
                                t-att-data-res-model="'account.journal'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <t t-raw="line.journal"/></a>
                         </span>
                     </div>
@@ -250,7 +250,7 @@
                             <a t-att-data-active-id="line.move_line_id.account_id.id"
                                t-att-data-res-model="'account.account'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <t t-raw="line.account"/></a>
                         </span>
                     </div>
@@ -260,7 +260,7 @@
                             <a t-att-data-active-id="line.move_line_id.partner_id.id"
                                t-att-data-res-model="'res.partner'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <t t-raw="line.partner"/></a>
                         </span>
                     </div>
@@ -270,7 +270,7 @@
                             <a t-att-data-active-id="line.move_line_id.id"
                                t-att-data-res-model="'account.move.line'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <t t-raw="line.label"/></a>
                         </span>
                     </div>
@@ -280,7 +280,7 @@
                             <a t-att-data-active-id="line.move_line_id.id"
                                t-att-data-res-model="'account.move.line'"
                                class="o_account_financial_reports_web_action"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <!--## We don't use t-field because it throws an error on click -->
                             <t t-esc="line.date_due" t-options="{'widget': 'date'}"/></a>
                         </span>
@@ -288,10 +288,10 @@
                     <!--## amount_residual-->
                     <div class="act_as_cell amount">
                         <span>
-                            <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                            <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [str(x.id) for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.mapped('matched_credit_ids').mapped('credit_move_id')])))]"
                                t-att-data-res-model="'account.move.line'"
                                class="o_account_financial_reports_web_action_multi"
-                               style="color: black;">
+                               style="color: black;cursor: pointer;">
                             <t t-raw="line.amount_residual" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                         </span>
                     </div>
@@ -299,10 +299,10 @@
                     <div class="act_as_cell amount">
                         <t t-if="line.current != 0">
                             <span>
-                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [str(x.id) for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.matched_credit_ids.credit_move_id])))]"
                                    t-att-data-res-model="'account.move.line'"
                                    class="o_account_financial_reports_web_action_multi"
-                                   style="color: black;">
+                                   style="color: black;cursor: pointer;">
                                 <t t-raw="line.current" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                             </span>
                         </t>
@@ -314,10 +314,10 @@
                     <div class="act_as_cell amount">
                         <t t-if="line.age_30_days != 0">
                             <span>
-                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [str(x.id) for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.mapped('matched_credit_ids').mapped('credit_move_id')])))]"
                                    t-att-data-res-model="'account.move.line'"
                                    class="o_account_financial_reports_web_action_multi"
-                                   style="color: black;">
+                                   style="color: black;cursor: pointer;">
                                 <t t-raw="line.age_30_days" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                             </span>
                         </t>
@@ -329,10 +329,10 @@
                     <div class="act_as_cell amount">
                         <t t-if="line.age_60_days != 0">
                             <span>
-                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [str(x.id) for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.mapped('matched_credit_ids').mapped('credit_move_id')])))]"
                                    t-att-data-res-model="'account.move.line'"
                                    class="o_account_financial_reports_web_action_multi"
-                                   style="color: black;">
+                                   style="color: black;cursor: pointer;">
                                 <t t-raw="line.age_60_days" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                             </span>
                         </t>
@@ -344,10 +344,10 @@
                     <div class="act_as_cell amount">
                         <t t-if="line.age_90_days != 0">
                             <span>
-                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [x.id for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.mapped('matched_credit_ids').mapped('credit_move_id')])))]"
                                    t-att-data-res-model="'account.move.line'"
                                    class="o_account_financial_reports_web_action_multi"
-                                   style="color: black;">
+                                   style="color: black;cursor: pointer;">
                                 <t t-raw="line.age_90_days" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                             </span>
                         </t>
@@ -359,10 +359,10 @@
                     <div class="act_as_cell amount">
                         <t t-if="line.age_120_days != 0">
                             <span>
-                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [str(x.id) for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.mapped('matched_credit_ids').mapped('credit_move_id')])))]"
                                    t-att-data-res-model="'account.move.line'"
                                    class="o_account_financial_reports_web_action_multi"
-                                   style="color: black;">
+                                   style="color: black;cursor: pointer;">
                                 <t t-raw="line.age_120_days" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                             </span>
                         </t>
@@ -374,10 +374,10 @@
                     <div class="act_as_cell amount">
                         <t t-if="line.older != 0">
                             <span>
-                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id), str(line.move_line_id.matched_debit_ids.debit_move_id.id), str(line.move_line_id.matched_credit_ids.credit_move_id.id)])))]"
+                                <a t-att-data-domain="[('id', 'in', list(filter(lambda x: x != 'False', [str(line.move_line_id.id)] + [str(x.id) for x in line.move_line_id.mapped('matched_debit_ids').mapped('debit_move_id')] + [str(x.id) for x in line.move_line_id.mapped('matched_credit_ids').mapped('credit_move_id')])))]"
                                    t-att-data-res-model="'account.move.line'"
                                    class="o_account_financial_reports_web_action_multi"
-                                   style="color: black;">
+                                   style="color: black;cursor: pointer;">
                                 <t t-raw="line.older" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></a>
                             </span>
                         </t>

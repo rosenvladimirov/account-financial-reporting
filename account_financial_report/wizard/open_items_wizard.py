@@ -117,15 +117,24 @@ class OpenItemsReportWizard(models.TransientModel):
         only_fy = self.env['date.range.type'].search([('fiscal_year', '=', True)])
         if only_fy:
             if self.date_from and self.date_to:
-                fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids), ('date_start', '>=', self.date_from), ('date_end', '<=', self.date_to)])
+                fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids),
+                                                              ('date_start', '>=', self.date_from),
+                                                              ('date_end', '<=', self.date_to),
+                                                              ('company_id', '=', self.company_id.id)])
             elif not self.date_from and self.date_to:
-                fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids), ('date_start', '>=', self.date_to), ('date_end', '<=', self.date_to)])
+                fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids),
+                                                              ('date_start', '>=', self.date_to),
+                                                              ('date_end', '<=', self.date_to),
+                                                              ('company_id', '=', self.company_id.id)])
             elif self.date_from and not self.date_to:
-                fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids), ('date_start', '>=', self.date_from), ('date_end', '<=', self.date_from)])
+                fy_date_from = self.env['date.range'].search([('type_id', 'in', only_fy.ids),
+                                                              ('date_start', '>=', self.date_from),
+                                                              ('date_end', '<=', self.date_from),
+                                                              ('company_id', '=', self.company_id.id)])
         else:
             fy_date_from = False
         if fy_date_from:
-            self.fy_date_from = fy_date_from.date_start
+            self.fy_date_from = fy_date_from[0].date_start
         elif not fy_date_from and self.date_to:
             epoch_year = datetime.strptime(self.date_to, DEFAULT_SERVER_DATE_FORMAT).year
             year_start = date(epoch_year, 1, 1)
@@ -140,9 +149,11 @@ class OpenItemsReportWizard(models.TransientModel):
         self.date_to = self.date_range_id.date_end
         self.date_range_name = self.date_range_id.name
         self.date_at = self.date_range_id.date_end
-        fy_date_from = self.env['date.range'].search([('date_start', '>=', self.date_from), ('date_end', '<=', self.date_to)])
+        fy_date_from = self.env['date.range'].search([('date_start', '>=', self.date_from),
+                                                      ('date_end', '<=', self.date_to),
+                                                      ('company_id', '=', self.company_id.id)])
         if fy_date_from:
-            self.fy_date_from = fy_date_from.date_start
+            self.fy_date_from = fy_date_from[0].date_start
         elif not fy_date_from and self.date_to:
             epoch_year = datetime.strptime(self.date_to, DEFAULT_SERVER_DATE_FORMAT).year
             year_start = date(epoch_year, 1, 1)

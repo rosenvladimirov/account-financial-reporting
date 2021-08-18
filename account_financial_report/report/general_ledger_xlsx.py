@@ -1,10 +1,10 @@
-
 # Author: Damien Crier
 # Author: Julien Coux
 # Copyright 2016 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
 from odoo import _, models
+from xlsxwriter.utility import xl_rowcol_to_cell
 
 
 class GeneralLedgerXslx(models.AbstractModel):
@@ -35,20 +35,22 @@ class GeneralLedgerXslx(models.AbstractModel):
             9: {'header': _('Rec.'), 'field': 'matching_number', 'width': 5},
             10: {'header': _('Debit'),
                  'field': 'debit',
-                 'field_initial_balance': 'initial_debit',
-                 'field_final_balance': 'final_debit',
+                 # 'field_initial_balance': 'initial_debit',
+                 # 'field_final_balance': 'final_debit',
                  'type': 'amount',
                  'width': 14},
             11: {'header': _('Credit'),
                  'field': 'credit',
-                 'field_initial_balance': 'initial_credit',
-                 'field_final_balance': 'final_credit',
+                 # 'field_initial_balance': 'initial_credit',
+                 # 'field_final_balance': 'final_credit',
                  'type': 'amount',
                  'width': 14},
             12: {'header': _('Cumul. Bal.'),
                  'field': 'cumul_balance',
                  'field_initial_balance': 'initial_balance',
                  'field_final_balance': 'final_balance',
+                 'field_sum': 'final_balance',
+                 'type_sum': 'string',
                  'type': 'amount',
                  'width': 14},
         }
@@ -117,6 +119,7 @@ class GeneralLedgerXslx(models.AbstractModel):
     def _generate_report_content(self, workbook, report):
         # For each account
         self.write_array_header()
+        sum_line = {}
         for account in report.account_ids:
             if not (report.hide_account_on_0 and account.move_balance == 0):
 
@@ -166,9 +169,16 @@ class GeneralLedgerXslx(models.AbstractModel):
 
                 # Display ending balance line for account
                 self.write_ending_balance(account)
+                for col_pos, column in self.columns.items():
+                    if column.get('field_sum'):
+                        if not sum_line.get(column.get('field_sum')):
+                            sum_line[column.get('field_sum')] = []
+                        sum_line[column.get('field_sum')] += [xl_rowcol_to_cell(self.row_pos-1, col_pos)]
 
                 # 2 lines break
                 self.row_pos += 2
+        if sum_line:
+            self.write_subtotal_ending_balance(False, sum_line)
 
     def write_initial_balance(self, my_object):
         """Specific function to write initial balance for General Ledger"""

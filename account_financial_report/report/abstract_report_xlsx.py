@@ -1,4 +1,3 @@
-
 # Author: Julien Coux
 # Copyright 2016 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
@@ -329,6 +328,41 @@ class AbstractReportXslx(models.AbstractModel):
                             value.name or '',
                             self.format_header_right
                         )
+        self.row_pos += 1
+
+    def write_subtotal_ending_balance(self, my_object, sum_cell):
+        """Write a specific ending balance line on current line
+        using defined columns field_final_balance name.
+
+        Columns are defined with `_get_report_columns` method.
+        """
+        # for i in range(0, len(self.columns)):
+        #     self.sheet.write(self.row_pos, i, '', self.format_header_right)
+        # _logger.info("SUM %s" % sum_cell)
+        for col_pos, column in self.columns.items():
+            if column.get('field_sum'):
+                value = sum_cell[column['field_sum']]
+                cell_type = column.get('type_sum')
+                if cell_type == 'string' and value:
+                    value = '=SUM(%s)' % ','.join(value)
+                    # _logger.info("SUM SUM %s", value)
+                    self.sheet.write_formula(self.row_pos, col_pos, value, self.format_header_right)
+
+                elif cell_type == 'amount':
+                    self.sheet.write_number(
+                        self.row_pos, col_pos, float(value),
+                        self.format_header_amount
+                    )
+                elif cell_type == 'amount_currency':
+                    if my_object.currency_id:
+                        format_amt = self._get_currency_amt_header_format(
+                            my_object)
+                        self.sheet.write_number(
+                            self.row_pos, col_pos, float(value),
+                            format_amt
+                        )
+                else:
+                    self.sheet.write_string(self.row_pos, col_pos, value or '', self.format_header_right)
         self.row_pos += 1
 
     def _get_currency_amt_format(self, line_object):

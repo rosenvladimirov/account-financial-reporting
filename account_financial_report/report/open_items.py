@@ -194,22 +194,34 @@ class OpenItemsReportPartner(models.TransientModel):
     @api.depends('company_id.account_opening_move_id', 'partner_move_line_ids')
     def _compute_debit_credit(self):
         for record in self:
-            account_ids = [x.account_id.id for x in record.report_account_id]
+            # account_ids = [x.account_id.id for x in record.report_account_id]
+            account_ids = record.report_account_id.report_id.account_ids.ids
             opening_debit = opening_credit = fy_debit = fy_credit = opening_balance = fy_balance = fy_credit_note = fy_vat_debit = fy_vat_credit = fy_vat_balance = 0.0
             account_ids = [x.account_id.id for x in record.report_account_id]
+            date_from = record.date_from
+            date_to = record.date_to
+            if not date_to:
+                date_to = fields.Date.today()
+
             if any(x.id for x in record.report_account_id if x.report_id.show_all_ob):
-                lines = record.partner_move_line_ids.filtered(lambda r: r.account_id.id in account_ids)
-            else:
                 lines = record.partner_move_line_ids
+            else:
+                lines = record.partner_move_line_ids.filtered(lambda r: r.account_id.id in account_ids)
 
             for line in lines.filtered(lambda r: r.move_id.state == 'posted'):
-                if record.company_id.account_opening_move_id and line.move_id == record.company_id.account_opening_move_id:
+                # if record.company_id.account_opening_move_id and line.move_id == record.company_id.account_opening_move_id:
+                #     if line.debit:
+                #         opening_debit += line.debit
+                #     elif line.credit:
+                #         opening_credit += line.credit
+                #     opening_balance += line.balance
+                if line.date_maturity < date_from:
                     if line.debit:
                         opening_debit += line.debit
                     elif line.credit:
                         opening_credit += line.credit
                     opening_balance += line.balance
-                if line.account_id.id in account_ids and record.date_from <= line.date <= fields.Date.today():
+                if record.date_from <= line.date <= fields.Date.today():
                     if line.debit:
                         fy_debit += line.debit
                     elif line.credit:
@@ -648,6 +660,12 @@ FROM
                 self.date_from,
                 self.date_to,
                 self.id,
+            )
+            if self.filter_partner_ids:
+                query_inject_partner_params += (
+                    tuple(self.filter_partner_ids.ids),
+                )
+            query_inject_partner_params += (
                 self.fy_date_from,
                 self.date_to,
                 self.company_id.id
@@ -656,17 +674,20 @@ FROM
             query_inject_partner_params = (
                 self.date_at,
                 self.id,
+            )
+            if self.filter_partner_ids:
+                query_inject_partner_params += (
+                    tuple(self.filter_partner_ids.ids),
+                )
+            query_inject_partner_params += (
                 self.fy_date_from,
                 self.date_at,
                 self.company_id.id
             )
-        if self.filter_partner_ids:
-            query_inject_partner_params += (
-                tuple(self.filter_partner_ids.ids),
-            )
         query_inject_partner_params += (
             self.env.uid,
         )
+        _logger.info("SQL %s:%s" % (query_inject_partner, query_inject_partner_params))
         self.env.cr.execute(query_inject_partner, query_inject_partner_params)
 
     def _get_line_sub_query_move_lines(self,

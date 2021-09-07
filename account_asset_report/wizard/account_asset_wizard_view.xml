@@ -14,6 +14,7 @@
                     <field name="date_range_id" domain="[('company_id', '=', company_id)]"/>
                     <field name="date_from"/>
                     <field name="date_to"/>
+                    <field name="include_old"/>
                     <field name="type_source"/>
                 </group>
                 <group name="filters">

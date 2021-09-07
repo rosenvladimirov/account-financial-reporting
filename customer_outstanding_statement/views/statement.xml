@@ -132,6 +132,9 @@
                                         <td class="amount" t-if="not use_detailed">
                                             <span t-esc="Date_end[o.id]"/>
                                         </td>
+                                        <td t-if="use_detailed">
+                                            <span t-esc="Amount_Due_untaxed[o.id][currency]" t-options="{'widget': 'monetary', 'display_currency': currency}"/> / <span t-esc="Amount_Due_tax[o.id][currency]" t-options="{'widget': 'monetary', 'display_currency': currency}"/> / <span t-esc="Amount_Due_total[o.id][currency]" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                        </td>
                                         <td class="amount">
                                             <span t-esc="Amount_Due[o.id][currency]"
                                                   t-options="{'widget': 'monetary', 'display_currency': currency}"/>
@@ -220,7 +223,15 @@
     <template id="invoice_detail_description">
         <div class="o_bulgaria_table">
             <t t-foreach="sline['invoice_id']" t-as="invoice">
-                <t t-value="invoice" t-set="invoice.with_context(lang=o.lang)"/>
+                <t t-set="invoice" t-value="invoice.with_context(lang=o.lang)"/>
+                <div class="o_bulgaria_row">
+                    <div class="o_bulgaria_custom_cell">
+                        <span>SubTotal/VAT/Total</span>
+                    </div>
+                    <div class="o_bulgaria_cell">
+                        <span t-field="invoice.amount_untaxed"/> / <span t-field="invoice.amount_tax"/> / <span t-field="invoice.amount_total"/>
+                    </div>
+                </div>
                 <div class="o_bulgaria_row">
                     <div class="o_bulgaria_custom_cell">
                         <t t-if="invoice_index == 0">

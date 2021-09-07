@@ -33,6 +33,9 @@ class ReportAccountAccAsset(models.TransientModel):
     threshold = fields.Boolean(
         string='Show only on up the threshold'
     )
+    include_old = fields.Boolean(
+        string='Include fully depreciated ones',
+    )
     asset_detail_ids = fields.One2many(
         comodel_name='report_account_acc_asset_detail',
         inverse_name='report_id'
@@ -100,6 +103,10 @@ class ReportAccountAccAsset(models.TransientModel):
 
     def _inject_depreciation_detail(self):
         # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+        period = """ AND aml.date >= %s AND aml.date <= %s """
+        if self.include_old:
+            period = """ AND aml.date <= %s """
+
         query_inject_depreciation = \
 """INSERT INTO report_account_acc_asset_detail (
                 create_uid,
@@ -134,11 +141,17 @@ class ReportAccountAccAsset(models.TransientModel):
             LEFT JOIN
                 res_currency currency
                     on (currency.id = aml.currency_id)
-            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aml.date >= %s AND aml.date <= %s
-            GROUP BY aml.company_id, aml.asset_id, aml.account_id, aml.currency_id"""
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL""" + period + \
+            """GROUP BY aml.company_id, aml.asset_id, aml.account_id, aml.currency_id"""
+
         query_inject_depreciation_params = (
                     self.env.uid, self.id, self.company_id.id, self.date_from, self.date_to,
                     )
+        if self.include_old:
+            query_inject_depreciation_params = (
+                self.env.uid, self.id, self.company_id.id, self.date_to,
+            )
+
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
         _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
@@ -147,6 +160,9 @@ class ReportAccountAccAsset(models.TransientModel):
 
     def _inject_depreciation_group(self):
         # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+        period = """ AND aml.date >= %s AND aml.date <= %s """
+        if self.include_old:
+            period = """ AND aml.date <= %s """
         query_inject_depreciation = \
 """INSERT INTO report_account_acc_asset_group (
                 create_uid,
@@ -179,11 +195,16 @@ class ReportAccountAccAsset(models.TransientModel):
             LEFT JOIN
                 res_currency currency
                     on (currency.id = aml.currency_id)
-            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aml.date >= %s AND aml.date <= %s
-            GROUP BY aml.company_id, aml.asset_id, aml.currency_id"""
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL""" + period + \
+            """GROUP BY aml.company_id, aml.asset_id, aml.currency_id"""
         query_inject_depreciation_params = (
                     self.env.uid, self.id, self.company_id.id, self.date_from, self.date_to,
                     )
+        if self.include_old:
+            query_inject_depreciation_params = (
+                self.env.uid, self.id, self.company_id.id, self.date_to,
+            )
+
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
         #_logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)

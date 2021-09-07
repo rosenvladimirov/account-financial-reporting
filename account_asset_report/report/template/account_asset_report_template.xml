@@ -8,32 +8,32 @@
         <t t-set="depr_group_period" t-value="o._get_periods(type='sum')"/>
 
         <t t-if="o.type_report == 'depreciation'">
-            <t t-set="groups" t-value="o.asset_group_ids"/>
+            <t t-set="groups" t-value="o.asset_group_ids.sorted(lambda r: r.asset_id.id)"/>
             <t t-set="name_report" t-value="'ANNUAL ACCOUNTING DEPRECIATION PLAN'"/>
             <t t-set="mounth_name" t-value="'accounting depreciation'"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
         <t t-if="o.type_report == 'tax'">
-            <t t-set="groups" t-value="o.asset_bg_group_ids"/>
+            <t t-set="groups" t-value="o.asset_bg_group_ids.sorted(lambda r: r.asset_id.id)"/>
             <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
             <t t-set="mounth_name" t-value="'tax depreciation'"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
         <t t-if="o.type_report == 'boot'">
-            <t t-set="groups" t-value="o.asset_group_ids"/>
+            <t t-set="groups" t-value="o.asset_group_ids.sorted(lambda r: r.asset_id.id)"/>
             <t t-set="name_report" t-value="'ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN'"/>
             <t t-set="mounth_name" t-value="'accounting/tax depreciation'"/>
             <t t-set="rowspan" t-value="2"/>
         </t>
         <t t-if="o.type_group == 'depreciation'">
-            <t t-set="groups" t-value="o.asset_category_ids"/>
+            <t t-set="groups" t-value="o.asset_category_ids.sorted(lambda r: r.profile_id.id)"/>
             <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
             <t t-set="mounth_name" t-value="'group by depreciation profile'"/>
             <t t-set="res_model" t-value="'account.asset.profile'"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
         <t t-if="o.type_group == 'tax'">
-            <t t-set="groups" t-value="o.asset_bg_category_ids"/>
+            <t t-set="groups" t-value="o.asset_bg_category_ids.sorted(lambda r: r.profile_id.id)"/>
             <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
             <t t-set="mounth_name" t-value="'group by tax profile'"/>
             <t t-set="res_model" t-value="'account.bg.asset.profile'"/>

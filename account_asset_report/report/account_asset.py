@@ -139,6 +139,8 @@ class ReportAccountAsset(models.TransientModel):
 
         self._inject_category_group()
         self._inject_category_bg_group()
+
+        self._recalculate_depreciation()
         self.invalidate_cache()
 
     def _get_periods(self, line=False, type=None, value=False):
@@ -163,21 +165,33 @@ class ReportAccountAsset(models.TransientModel):
     (report_id, create_uid, create_date, company_id, asset_id)
     (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
     FROM account_asset acc
-    WHERE acc.date_start <= %s AND acc.active = TRUE)"""
+    WHERE acc.type = 'view' AND acc.active = TRUE)"""
         query_inject_depreciation_params = (
-                    self.id, self.env.uid, self.company_id.id, self.date_to,
+                    self.id, self.env.uid, self.company_id.id,
                     )
-        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
-
+        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        query_inject_depreciation = \
+"""INSERT INTO report_account_asset_group(report_id, create_uid, create_date, company_id) VALUES(%s, %s, NOW(), %s)"""
+        query_inject_depreciation_params = (
+            self.id, self.env.uid, self.company_id.id,
+        )
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+
         query_inject_depreciation = \
 """INSERT INTO report_account_asset_bg_group
 (report_id, create_uid, create_date, company_id, asset_id)
 (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
     FROM account_asset acc
-    WHERE acc.date_start <= %s AND acc.active = TRUE)"""
+    WHERE acc.type = 'view' AND acc.active = TRUE)"""
         query_inject_depreciation_params = (
-            self.id, self.env.uid, self.company_id.id, self.date_to,
+            self.id, self.env.uid, self.company_id.id,
+        )
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        query_inject_depreciation = \
+"""INSERT INTO report_account_asset_bg_group(report_id, create_uid, create_date, company_id) VALUES(%s, %s, NOW(), %s)"""
+        query_inject_depreciation_params = (
+            self.id, self.env.uid, self.company_id.id,
         )
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
@@ -189,7 +203,7 @@ class ReportAccountAsset(models.TransientModel):
     FROM account_asset_line asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE acc.company_id = %%s AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+    WHERE acc.company_id = %%s AND (asset.move_check = TRUE OR asset.init_entry) AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 INSERT INTO report_account_asset_detail
     (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, %s)
 SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id, %s
@@ -208,13 +222,27 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        for line in self.asset_detail_ids:
-            line.threshold = line.profile_id.method_time == 'number' and line.profile_id.method_number == 1
-            line.depreciation_base = line.asset_id.depreciation_base
-            line.depreciation_begin = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_begin_depreciated
-            line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
-            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).fy_value_depreciated
-            line.residual = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_residual
+        # inserd old assets
+        query_inject_depreciation = \
+"""WITH depreciation AS
+(SELECT DISTINCT ON (asset.asset_id) asset_id, acc.parent_id, acc.profile_id, asset.line_date FROM account_asset_line asset
+    INNER JOIN account_asset AS acc
+        ON asset.asset_id = acc.id
+    WHERE acc.company_id = %%s AND asset.type = 'depreciate' AND asset.line_date::varchar != ANY (ARRAY[%s]))
+INSERT INTO report_account_asset_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id)
+    SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id
+        FROM depreciation asset
+        INNER JOIN account_asset AS acc
+            ON asset.asset_id = acc.id
+        INNER JOIN report_account_asset_detail detail
+            ON detail.report_id == %%s AND detail.asset_id = asset.asset_id
+        WHERE line_date < %%s and asset.asset_id != detail.asset_id
+        ORDER BY asset_id""" % ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range])
+        query_inject_depreciation_params = (
+            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id, self.date_from,
+        )
+        _logger.info("SQL INSERT OLDS AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
     def _inject_depreciation_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -224,14 +252,14 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     FROM account_asset_line asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+    WHERE acc.company_id = %%s AND (asset.move_check = TRUE OR asset.init_entry) AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 UPDATE report_account_asset_group grp
-    SET (report_id, create_uid, create_date, company_id, asset_id, %s) =
-(SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
+    SET (create_uid, create_date, company_id, %s) =
+(SELECT %%s AS create_uid, NOW() AS create_date, %%s AS company_id, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE grp.report_id = %%s AND grp.asset_id = asset.asset_id
+    WHERE grp.report_id = %%s AND grp.asset_id = acc.parent_id
     GROUP BY acc.parent_id
     ORDER BY acc.parent_id);""" % (
     ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
@@ -240,20 +268,11 @@ UPDATE report_account_asset_group grp
     ", ".join(['depreciation%s' % x.month for x in date_range]),
     "%s" % ", ".join(['%s' % 'sum(coalesce("depreciation%s", 0.00))' % x.month for x in date_range]),)
         query_inject_depreciation_params = (
-            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id
+            self.company_id.id, self.env.uid, self.company_id.id, self.id
             )
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        for line in self.asset_group_ids:
-            line.child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
-            if self.threshold:
-                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id and not r.threshold)
-            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
-            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
-            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
-            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
-            line.residual = sum([x.residual for x in line.child_ids])
 
     def _inject_category_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -263,7 +282,7 @@ UPDATE report_account_asset_group grp
     FROM account_asset_line asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE acc.company_id = %%s AND asset.move_check = TRUE AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
+    WHERE acc.company_id = %%s AND (asset.move_check = TRUE OR asset.init_entry) AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 INSERT INTO report_account_asset_profile
     (report_id, create_uid, create_date, company_id, profile_id, %s)
 SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.profile_id, %s
@@ -283,15 +302,6 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        for line in self.asset_category_ids:
-            line.child_ids = self.asset_detail_ids.filtered(lambda r: r.profile_id == line.profile_id)
-            if self.threshold:
-                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.profile_id == line.profile_id and not r.threshold)
-            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
-            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
-            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
-            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
-            line.residual = sum([x.residual for x in line.child_ids])
 
     def _inject_depreciation_bg_detail(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -320,13 +330,25 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         #_logger.info("SQL BEFORE %s" % query_inject_taxtags)
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        for line in self.asset_bg_detail_ids:
-            line.threshold = line.asset_id.method_tax_time == 'percentage' and line.asset_id.fiscal_method_percentage == 0.0
-            line.depreciation_base = line.asset_id.depreciation_base - line.asset_id.fiscal_correction_value
-            line.depreciation_begin = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_value_begin_depreciated
-            line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
-            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_fy_value_depreciated
-            line.residual = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_value_residual
+        # inserd old assets
+        query_inject_depreciation = \
+"""WITH depreciation AS
+(SELECT DISTINCT ON (asset_id) asset_id, acc.parent_id, acc.tax_profile_id, asset.line_date  FROM account_asset_line asset
+    INNER JOIN account_asset AS acc
+        ON asset.asset_id = acc.id
+    WHERE acc.company_id = %%s AND (asset.type = 'depreciate' OR asset.type = 'storno') AND asset.line_date::varchar != ANY (ARRAY[%s]))
+INSERT INTO report_account_asset_bg_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id)
+    SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.tax_profile_id
+        FROM depreciation asset
+        INNER JOIN account_asset AS acc
+            ON asset.asset_id = acc.id
+        WHERE line_date < %%s
+        ORDER BY asset_id, line_date""" % ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range])
+        query_inject_depreciation_params = (
+            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.date_from
+        )
+        _logger.info("SQL INSERT OLDS AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
     def _inject_depreciation_bg_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -338,12 +360,12 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %%s AND (asset.type = 'depreciate' OR asset.type = 'storno') AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 UPDATE report_account_asset_bg_group grp
-    SET (report_id, create_uid, create_date, company_id, asset_id, %s) =
-(SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, acc.parent_id, %s
+    SET (report_id, create_uid, create_date, company_id, %s) =
+(SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE grp.report_id = %%s AND grp.asset_id = asset.asset_id
+    WHERE grp.report_id = %%s AND grp.asset_id = acc.parent_id
     GROUP BY acc.parent_id
     ORDER BY acc.parent_id);""" % (
     ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
@@ -355,17 +377,8 @@ UPDATE report_account_asset_bg_group grp
             self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id
             )
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        for line in self.asset_bg_group_ids:
-            line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
-            if self.threshold:
-                line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id and not r.threshold)
-            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
-            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
-            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
-            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
-            line.residual = sum([x.residual for x in line.child_ids])
 
     def _inject_category_bg_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -395,6 +408,79 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+
+
+    def _recalculate_depreciation(self):
+        # _inject_depreciation_detail
+        for line in self.asset_detail_ids:
+            line.threshold = line.profile_id.method_time == 'number' and line.profile_id.method_number == 1
+            line.depreciation_base = line.asset_id.depreciation_base
+            line.depreciation_begin = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_begin_depreciated
+            line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
+            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).fy_value_depreciated
+            line.residual = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_residual
+
+        # _inject_depreciation_group
+        for line in self.asset_group_ids:
+            if self.threshold:
+                child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id and not r.threshold)
+                if len(child_ids.ids) > 0:
+                    line.child_ids = child_ids
+                else:
+                    line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id and not r.threshold)
+            else:
+                child_ids = self.asset_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
+                if len(child_ids.ids) > 0:
+                    line.child_ids = child_ids
+                else:
+                    line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id)
+            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
+            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
+            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
+            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
+
+        # _inject_category_group
+        for line in self.asset_category_ids:
+            line.child_ids = self.asset_detail_ids.filtered(lambda r: r.profile_id == line.profile_id)
+            if self.threshold:
+                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.profile_id == line.profile_id and not r.threshold)
+            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
+            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
+            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
+            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
+
+        # _inject_depreciation_bg_detail
+        for line in self.asset_bg_detail_ids:
+            line.threshold = line.asset_id.method_tax_time == 'percentage' and line.asset_id.fiscal_method_percentage == 0.0
+            line.depreciation_base = line.asset_id.depreciation_base - line.asset_id.fiscal_correction_value
+            line.depreciation_begin = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_value_begin_depreciated
+            line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
+            line.depreciation_end = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_fy_value_depreciated
+            line.residual = line.asset_id.with_context(dict(self._context, force_date=fields.Date.from_string(self.date_from))).tax_value_residual
+
+        # _inject_depreciation_bg_group
+        for line in self.asset_bg_group_ids:
+            if self.threshold:
+                child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id and not r.threshold)
+                if len(child_ids.ids) > 0:
+                    line.child_ids = child_ids
+                else:
+                    line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.asset_id == line.asset_id and not r.threshold)
+            else:
+                child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.parent_id == line.asset_id)
+                if len(child_ids.ids) > 0:
+                    line.child_ids = child_ids
+                else:
+                    line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.asset_id == line.asset_id)
+            line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])
+            line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
+            line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
+            line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
+            line.residual = sum([x.residual for x in line.child_ids])
+
+        # _inject_category_bg_group
         for line in self.asset_bg_category_ids:
             line.child_ids = self.asset_bg_detail_ids.filtered(lambda r: r.profile_id == line.profile_id)
             line.depreciation_base = sum([x.depreciation_base for x in line.child_ids])

@@ -53,6 +53,10 @@ class AccountAssetReportWizard(models.TransientModel):
         string='Show only on up the threshold',
         default=True,
     )
+    include_old = fields.Boolean(
+        string='Include fully depreciated ones',
+        default=True,
+    )
 
     @api.onchange('company_id')
     def onchange_company_id(self):
@@ -150,6 +154,7 @@ class AccountAssetReportWizard(models.TransientModel):
             'type_group': self.type_group,
             'compare': self.compare,
             'threshold': self.threshold,
+            'include_old': self.include_old,
         }
 
     def _prepare_account_acc_asset_report(self):

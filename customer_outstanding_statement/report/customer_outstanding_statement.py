@@ -490,7 +490,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
         account_invoice_ids = data['account_invoice_ids']
 
         buckets_to_display = {}
-        lines_to_display, amount_due = {}, {}
+        lines_to_display, amount_due, amount_due_untaxed, amount_due_tax, amount_due_total = {}, {}, {}, {}, {}
         currency_to_display = {}
         today_display, date_end_display = {}, {}
 
@@ -502,7 +502,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
             company_id, partner_ids, date_end, account_type)
 
         for partner_id in partner_ids:
-            lines_to_display[partner_id], amount_due[partner_id] = {}, {}
+            lines_to_display[partner_id], amount_due[partner_id], amount_due_untaxed[partner_id], amount_due_tax[partner_id], amount_due_total[partner_id] = {}, {}, {}, {}, {}
             currency_to_display[partner_id] = {}
             today_display[partner_id] = self._format_date_to_partner_lang(
                 today, partner_id)
@@ -517,6 +517,9 @@ class CustomerOutstandingStatement(models.AbstractModel):
                     lines_to_display[partner_id][currency] = []
                     currency_to_display[partner_id][currency] = currency
                     amount_due[partner_id][currency] = 0.0
+                    amount_due_untaxed[partner_id][currency] = 0.0
+                    amount_due_tax[partner_id][currency] = 0.0
+                    amount_due_total[partner_id][currency] = 0.0
                 if not line['blocked']:
                     amount_due[partner_id][currency] += line['open_amount']
                 line['balance'] = amount_due[partner_id][currency]
@@ -541,6 +544,9 @@ class CustomerOutstandingStatement(models.AbstractModel):
 
                 if line['invoice_id']:
                     any_invoice = True
+                    amount_due_untaxed[partner_id][currency] += line['invoice_id'].amount_untaxed
+                    amount_due_tax[partner_id][currency] += line['invoice_id'].amount_tax
+                    amount_due_total[partner_id][currency] += line['invoice_id'].amount_total
                     if len(line['invoice_id'].picking_ids.ids) > 0:
                         any_picking = True
                         line['stock_picking_id'] |= line['invoice_id'].picking_ids
@@ -592,6 +598,9 @@ class CustomerOutstandingStatement(models.AbstractModel):
             'doc_model': 'res.partner',
             'docs': self.env['res.partner'].browse(partner_ids),
             'Amount_Due': amount_due,
+            'Amount_Due_untaxed': amount_due_untaxed,
+            'Amount_Due_tax': amount_due_tax,
+            'Amount_Due_total': amount_due_total,
             'Lines': show_lines and lines_to_display or lines_to_display_final,
             'Buckets': buckets_to_display,
             'Currencies': currency_to_display,

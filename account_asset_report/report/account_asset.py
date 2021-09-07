@@ -235,7 +235,7 @@ INSERT INTO report_account_asset_detail (report_id, create_uid, create_date, com
         INNER JOIN account_asset AS acc
             ON asset.asset_id = acc.id
         INNER JOIN report_account_asset_detail detail
-            ON detail.report_id == %%s AND detail.asset_id = asset.asset_id
+            ON detail.report_id = %%s AND detail.asset_id = asset.asset_id
         WHERE line_date < %%s and asset.asset_id != detail.asset_id
         ORDER BY asset_id""" % ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range])
         query_inject_depreciation_params = (
@@ -342,10 +342,12 @@ INSERT INTO report_account_asset_bg_detail (report_id, create_uid, create_date, 
         FROM depreciation asset
         INNER JOIN account_asset AS acc
             ON asset.asset_id = acc.id
+        INNER JOIN report_account_asset_bg_detail detail
+            ON detail.report_id = %%s AND detail.asset_id = asset.asset_id
         WHERE line_date < %%s
         ORDER BY asset_id, line_date""" % ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range])
         query_inject_depreciation_params = (
-            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.date_from
+            self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id, self.date_from
         )
         _logger.info("SQL INSERT OLDS AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)

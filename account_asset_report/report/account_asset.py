@@ -344,7 +344,7 @@ INSERT INTO report_account_asset_bg_detail (report_id, create_uid, create_date, 
             ON asset.asset_id = acc.id
         INNER JOIN report_account_asset_bg_detail detail
             ON detail.report_id = %%s AND detail.asset_id = asset.asset_id
-        WHERE line_date < %%s
+        WHERE line_date < %%s AND detail.asset_id != asset.asset_id
         ORDER BY asset_id, line_date""" % ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range])
         query_inject_depreciation_params = (
             self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id, self.date_from

@@ -128,6 +128,28 @@
                                     <span class="text-right" t-field="group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                             </tr>
+                            <t t-if="o.compare or o.type_report == 'boot'">
+                                <tr class="active" t-foreach="group.depreciation_report" t-as="additional">
+                                    <td style="width: 5%;border-top: none;"/>
+                                    <td style="width: 20%;border-top: none;"/>
+                                    <td style="width: 5%;border-top: none;"/>
+                                    <td style="width: 5%;border-top: none;">
+                                        <span class="text-right" t-field="additional.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td style="width: 5%;border-top: none;">
+                                        <span class="text-right" t-field="additional.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td style="border-top: none;" t-foreach="o._get_periods(line=additional, type='depreciation')" t-as="deprs">
+                                        <span class="text-right" t-esc="deprs" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td style="width: 5%;border-top: none;">
+                                        <span class="text-right" t-field="additional.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td style="width: 5%;border-top: none;">
+                                        <span class="text-right" t-field="additional.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </t>
                             <t t-foreach="group.child_ids" t-as="line">
                                 <t t-set="depr_group_base" t-value="depr_group_base+line.depreciation_base"/>
                                 <t t-set="depr_group_begin" t-value="depr_group_begin+line.depreciation_begin"/>
@@ -338,6 +360,28 @@
                                         <span class="text-right" t-field="group.residual"/>
                                     </td>
                                 </tr>
+                                <t t-if="o.compare or o.type_report == 'boot'">
+                                    <tr class="active" t-foreach="group.depreciation_report" t-as="additional">
+                                        <td style="width: 5%;border-top: none;"/>
+                                        <td style="width: 20%;border-top: none;"/>
+                                        <td style="width: 5%;border-top: none;"/>
+                                        <td style="width: 5%;border-top: none;">
+                                            <span class="text-right" t-field="additional.depreciation_base"/>
+                                        </td>
+                                        <td style="width: 5%;border-top: none;">
+                                            <span class="text-right" t-field="additional.depreciation_begin"/>
+                                        </td>
+                                        <td style="border-top: none;" t-foreach="o._get_periods(line=additional, type='depreciation')" t-as="deprs">
+                                            <span class="text-right" t-esc="deprs"/>
+                                        </td>
+                                        <td style="width: 5%;border-top: none;">
+                                            <span class="text-right" t-field="additional.depreciation_end"/>
+                                        </td>
+                                        <td style="width: 5%;border-top: none;">
+                                            <span class="text-right" t-field="additional.residual"/>
+                                        </td>
+                                    </tr>
+                                </t>
                                 <t t-foreach="group.child_ids" t-as="line">
                                     <t t-set="depr_group_base" t-value="depr_group_base+line.depreciation_base"/>
                                     <t t-set="depr_group_begin" t-value="depr_group_begin+line.depreciation_begin"/>
@@ -371,7 +415,7 @@
                                         </td>
                                     </tr>
                                     <t t-if="o.compare or o.type_report == 'boot'">
-                                        <tr t-foreach="line.depreciation_report" t-as="additional">
+                                        <tr class="active" t-foreach="line.depreciation_report" t-as="additional">
                                             <t t-set="depr_group_base_compare" t-value="depr_group_base_compare+additional.depreciation_base"/>
                                             <t t-set="depr_group_begin_compare" t-value="depr_group_begin_compare+additional.depreciation_begin"/>
                                             <t t-set="depr_group_end_compare" t-value="depr_group_end_compare+additional.depreciation_end"/>

@@ -32,6 +32,7 @@ class AbstractReportXslx(models.AbstractModel):
         self.format_header_amount = None
         self.format_amount = None
         self.format_percent_bold_italic = None
+        super(AbstractReportXslx, self).__init__(pool, cr)
 
     def get_workbook_options(self):
         return {'constant_memory': True}

@@ -21,13 +21,22 @@ class AssetReportXslx(models.AbstractModel):
             1: {'header': _('Periods/Percentage'), 'field': 'method_number', 'type': 'char', 'width': 10},
             2: {'header': _('Commissioning'), 'field': 'date_start', 'width': 10},
             3: {'header': _('Depreciation Base'), 'field': 'depreciation_base', 'type': 'amount', 'width': 16},
-            4: {'header': _('Depreciated Value on Begin of year'), 'field': 'depreciation_begin', 'type': 'amount', 'width': 16}
+            4: {'header': _('Depreciated Value on Begin of year'), 'field': 'depreciation_begin', 'type': 'amount',
+                'width': 16}
         }
         index = len(res)
         for inx, line in enumerate(report._get_periods(type='depreciation')):
             month = index - 2
             res[index] = {'header': _('Month %s' % month), 'field': line, 'type': 'amount', 'width': 16}
             index += 1
+        index += 1
+
+        res.update({
+            index: {'header': _('Depreciated Value on End of year'), 'field': 'depreciation_end', 'type': 'amount',
+                    'width': 16},
+            index+1: {'header': _('Depreciated Value on Period'), 'field': 'depreciation_period', 'type': 'amount',
+                      'width': 16},
+        })
         # _logger.info("RES %s" % res)
         return res
 

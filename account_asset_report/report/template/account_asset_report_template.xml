@@ -134,7 +134,7 @@
                                     <span class="text-right" t-esc="deprs" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td style="width: 5%;">
-                                    <span class="text-right" t-esc="sum(o._get_periods(line=group, type='depreciation'))" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <span class="text-right" t-field="group.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td style="width: 5%;">
                                     <span class="text-right" t-field="group.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -157,6 +157,9 @@
                                     </td>
                                     <td style="border-top: none;" t-foreach="o._get_periods(line=additional, type='depreciation')" t-as="deprs">
                                         <span class="text-right" t-esc="deprs" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td style="width: 5%;border-top: none;">
+                                        <span class="text-right" t-field="group.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                     <td style="width: 5%;border-top: none;">
                                         <span class="text-right" t-field="additional.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -215,7 +218,7 @@
                                         <span class="text-right" t-field="line.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                     <td style="width: 5%;">
-                                        <span class="text-right" t-esc="group_mount" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        <span class="text-right" t-field="line.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                     <td style="width: 5%;">
                                         <span class="text-right" t-field="line.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -254,7 +257,7 @@
                                             <span class="text-right" t-field="additional.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                         <td style="width: 5%;border-top: none;">
-                                            <span class="text-right" t-esc="group_mount_compare" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            <span class="text-right" t-field="additional.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                         <td style="width: 5%;border-top: none;">
                                             <span class="text-right" t-field="additional.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -378,12 +381,14 @@
                             <tr>
                                 <th class="text-center" style="vertical-align:top; width: 2%;"><span>Nr</span></th>
                                 <th class="text-center" style="vertical-align:top; width: 20%;"><span>Description</span></th>
+                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Periods/Percentage</span></th>
                                 <th class="text-center" style="vertical-align:top; width: 5%;"><span>Commissioning</span></th>
                                 <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciation Base</span></th>
                                 <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value on Begin of year</span></th>
                                 <th class="text-center" style="vertical-align:top; text-align: center;" t-att-colspan="len(o._get_periods())">
                                     Amount per month for <span t-esc="mounth_name"/>
                                 </th>
+                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value for period</span></th>
                                 <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value on End of year</span></th>
                                 <th class="text-center" style="vertical-align:top; width: 5%;"><span>Residual Value</span></th>
                             </tr>
@@ -393,11 +398,13 @@
                                 <th class="text-center"><span>[03]</span></th>
                                 <th class="text-center"><span>[04]</span></th>
                                 <th class="text-center"><span>[05]</span></th>
+                                <th class="text-center"><span>[06]</span></th>
                                 <th class="text-center" style="vertical-align:top" t-foreach="o._get_periods(type='month')" t-as="line">
                                     [<span t-esc="line"/>]
                                 </th>
-                                <th class="text-center"><span>[06]</span></th>
                                 <th class="text-center"><span>[07]</span></th>
+                                <th class="text-center"><span>[08]</span></th>
+                                <th class="text-center"><span>[09]</span></th>
                             </tr>
                         </thead>
                         <tbody>

@@ -18,16 +18,17 @@ class AssetReportXslx(models.AbstractModel):
     def _get_report_columns(self, report):
         res = {
             0: {'header': _('Description'), 'field': 'asset_id', 'type': 'many2one', 'width': 35},
-            1: {'header': _('Commissioning'), 'field': 'date_start', 'width': 10},
-            2: {'header': _('Depreciation Base'), 'field': 'depreciation_base', 'type': 'amount', 'width': 16},
-            3: {'header': _('Depreciated Value on Begin of year'), 'field': 'depreciation_begin', 'type': 'amount', 'width': 16}
+            1: {'header': _('Periods/Percentage'), 'field': 'method_number', 'type': 'char', 'width': 10},
+            2: {'header': _('Commissioning'), 'field': 'date_start', 'width': 10},
+            3: {'header': _('Depreciation Base'), 'field': 'depreciation_base', 'type': 'amount', 'width': 16},
+            4: {'header': _('Depreciated Value on Begin of year'), 'field': 'depreciation_begin', 'type': 'amount', 'width': 16}
         }
         index = len(res)
         for inx, line in enumerate(report._get_periods(type='depreciation')):
             month = index - 2
             res[index] = {'header': _('Month %s' % month), 'field': line, 'type': 'amount', 'width': 16}
             index += 1
-        _logger.info("RES %s" % res)
+        # _logger.info("RES %s" % res)
         return res
 
     def _generate_report_content(self, workbook, report):

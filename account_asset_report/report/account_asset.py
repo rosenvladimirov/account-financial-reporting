@@ -548,6 +548,7 @@ class ReportAccountAssetDetail(models.TransientModel):
         string='Asset Profile',
     )
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
+    method_number = fields.Integer(related="asset_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -783,6 +784,7 @@ class ReportAccountAssetBGGroup(models.TransientModel):
         compute='_compute_account_asset_bg_group',
         string='Depreciation report'
     )
+    fiscal_method_percentage = fields.Float(related="asset_id.fiscal_method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))

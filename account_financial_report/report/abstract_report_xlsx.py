@@ -190,6 +190,10 @@ class AbstractReportXslx(models.AbstractModel):
         Columns are defined with `_get_report_columns` method.
         """
         for col_pos, column in self.columns.items():
+            if column['field'] not in line_object._fields:
+                continue
+            if column.get('alt_col'):
+                col_pos = column['alt_col']
             value = getattr(line_object, column['field'])
             cell_type = column.get('type', 'string')
             lang_line_object = False

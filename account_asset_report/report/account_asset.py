@@ -678,7 +678,7 @@ class ReportAccountAssetProfile(models.TransientModel):
     depreciation12 = fields.Float(digits=(16, 2))
 
     @api.multi
-    @api.depends('')
+    @api.depends('child_ids')
     def _compute_date_start(self):
         for record in self:
             if len(record.child_ids.ids) > 0:
@@ -739,6 +739,7 @@ class ReportAccountAssetBG(models.TransientModel):
         store=True,
     )
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
+    fiscal_method_percentage = fields.Float(related="asset_id.fiscal_method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -871,7 +872,7 @@ class ReportAccountAssetBGProfile(models.TransientModel):
     depreciation12 = fields.Float(digits=(16, 2))
 
     @api.multi
-    @api.depends('')
+    @api.depends('child_ids')
     def _compute_date_start(self):
         for record in self:
             if len(record.child_ids.ids) > 0:

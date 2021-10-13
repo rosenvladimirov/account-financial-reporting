@@ -318,7 +318,7 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         string='Currency',
         related='company_id.currency_id',
     )
-    account__id = fields.Many2one(
+    account_id = fields.Many2one(
         comodel_name='account.account',
         string='Account'
     )

@@ -430,6 +430,7 @@
                                         </td>
                                     </t>
                                     <td/>
+                                    <td/>
                                     <td>
                                         <span class="text-right" t-field="group.depreciation_base"/>
                                     </td>
@@ -438,6 +439,9 @@
                                     </td>
                                     <td t-foreach="o._get_periods(line=group, type='depreciation')" t-as="deprs">
                                         <span class="text-right" t-esc="deprs"/>
+                                    </td>
+                                    <td>
+                                        <span class="text-right" t-field="group.depreciation_period"/>
                                     </td>
                                     <td>
                                         <span class="text-right" t-field="group.depreciation_end"/>
@@ -451,6 +455,7 @@
                                         <td style="width: 5%;border-top: none;"/>
                                         <td style="width: 20%;border-top: none;"/>
                                         <td style="width: 5%;border-top: none;"/>
+                                        <td style="width: 5%;border-top: none;"/>
                                         <td style="width: 5%;border-top: none;">
                                             <span class="text-right" t-field="additional.depreciation_base"/>
                                         </td>
@@ -459,6 +464,9 @@
                                         </td>
                                         <td style="border-top: none;" t-foreach="o._get_periods(line=additional, type='depreciation')" t-as="deprs">
                                             <span class="text-right" t-esc="deprs"/>
+                                        </td>
+                                        <td style="width: 5%;border-top: none;">
+                                            <span class="text-right" t-field="additional.depreciation_period"/>
                                         </td>
                                         <td style="width: 5%;border-top: none;">
                                             <span class="text-right" t-field="additional.depreciation_end"/>
@@ -481,6 +489,20 @@
                                         <td>
                                             <span t-field="line.asset_id"/>
                                         </td>
+                                        <t t-if="o.type_group in ['depreciation', 'none']">
+                                            <td t-if="line.asset_id">
+                                                <t t-esc="line.asset_id.method_number"/>
+                                            </td>
+                                            <td t-else="">
+                                            </td>
+                                        </t>
+                                        <t t-if="o.type_group == 'tax'">
+                                            <td t-if="group.asset_id">
+                                                <t t-esc="line.asset_id.fiscal_method_percentage"/> %
+                                            </td>
+                                            <td t-else="">
+                                            </td>
+                                        </t>
                                         <td>
                                             <span t-esc="line.asset_id.date_start"/>
                                         </td>
@@ -492,6 +514,9 @@
                                         </td>
                                         <td t-foreach="o._get_periods(line=line, type='depreciation')" t-as="deprs">
                                             <span class="text-right" t-esc="deprs"/>
+                                        </td>
+                                        <td style="width: 5%;">
+                                            <span class="text-right" t-field="line.depreciation_period"/>
                                         </td>
                                         <td>
                                             <span class="text-right" t-field="line.depreciation_end"/>
@@ -510,6 +535,7 @@
 
                                             <td style="width: 5%;border-top: none;"/>
                                             <td style="width: 20%;border-top: none;"/>
+                                            <td style="width: 5%;border-top: none;"/>
                                             <td style="width: 5%;border-top: none;"/>
                                             <td style="width: 5%;border-top: none;">
                                                 <span class="text-right" t-field="additional.depreciation_base"/>

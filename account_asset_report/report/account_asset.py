@@ -603,6 +603,8 @@ class ReportAccountAssetGroup(models.TransientModel):
         compute='_compute_account_asset_group',
         string='Depreciation report'
     )
+    date_start = fields.Date('Commissioning', related='asset_id.date_start')
+    method_number = fields.Integer(related="asset_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -655,6 +657,8 @@ class ReportAccountAssetProfile(models.TransientModel):
         comodel_name='account.asset.profile',
         string='Asset Profile',
     )
+    date_start = fields.Date('Commissioning', compute="_compute_date_start")
+    method_number = fields.Integer(related="profile_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -672,6 +676,15 @@ class ReportAccountAssetProfile(models.TransientModel):
     depreciation10 = fields.Float(digits=(16, 2))
     depreciation11 = fields.Float(digits=(16, 2))
     depreciation12 = fields.Float(digits=(16, 2))
+
+    @api.multi
+    @api.depends('')
+    def _compute_date_start(self):
+        for record in self:
+            if len(record.child_ids.ids) > 0:
+                record.date_start = record.child_ids[0].date_start
+            else:
+                record.date_start = False
 
 
 class ReportAccountAssetBG(models.TransientModel):
@@ -837,6 +850,8 @@ class ReportAccountAssetBGProfile(models.TransientModel):
         comodel_name='account.bg.asset.profile',
         string='Asset Profile',
     )
+    date_start = fields.Date('Commissioning', compute="_compute_date_start")
+    method_number = fields.Float(related="profile_id.method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -854,3 +869,12 @@ class ReportAccountAssetBGProfile(models.TransientModel):
     depreciation10 = fields.Float(digits=(16, 2))
     depreciation11 = fields.Float(digits=(16, 2))
     depreciation12 = fields.Float(digits=(16, 2))
+
+    @api.multi
+    @api.depends('')
+    def _compute_date_start(self):
+        for record in self:
+            if len(record.child_ids.ids) > 0:
+                record.date_start = record.child_ids[0].date_start
+            else:
+                record.date_start = False

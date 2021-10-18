@@ -58,7 +58,7 @@
                             </group>
                         </group>
                     </page>
-                    <page name="print_properties" string="Properties for Print" groups="report_theming_properties.group_properties_print">
+                    <page name="print_properties" string="Properties for Print" groups="report_theming.group_properties_print">
                         <group>
                             <group>
                                 <field name="use_product_properties" widget="radio" options="{'horizontal': true}"/>

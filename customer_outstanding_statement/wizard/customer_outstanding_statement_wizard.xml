@@ -76,10 +76,10 @@
                                 <field name="empty_properties"/>
                             </group>
                         </group>
-                        <separator name="staticnote" colspan="4" string="Note" groups="product_properties.group_properties_print"/>
-                        <field name="static_note" colspan="4" nolabel="1" groups="product_properties.group_properties_print"/>
-                        <separator name="staticproperties" string="Defaults" groups="product_properties.group_properties_print"/>
-                        <field name="print_properties" colspan="4" groups="product_properties.group_properties_print">
+                        <separator name="staticnote" colspan="4" string="Note" groups="report_theming.group_properties_print"/>
+                        <field name="static_note" colspan="4" nolabel="1" groups="report_theming.group_properties_print"/>
+                        <separator name="staticproperties" string="Defaults" groups="report_theming.group_properties_print"/>
+                        <field name="print_properties" colspan="4" groups="report_theming.group_properties_print">
                             <form string="Properties for print">
                                 <group>
                                     <group>

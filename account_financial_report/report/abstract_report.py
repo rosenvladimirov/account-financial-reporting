@@ -52,6 +52,9 @@ class AbstractReport(models.AbstractModel):
     def _get_default_xml(self):
         return False
 
+    def get_names(self, name):
+        return ''
+
     def _transient_clean_rows_older_than(self, seconds):
         assert self._transient, \
             "Model %s is not transient, it cannot be vacuumed!" % self._name

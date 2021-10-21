@@ -15,33 +15,33 @@
 
         <t t-if="o.type_report == 'depreciation'">
             <t t-set="groups" t-value="o.asset_group_ids.sorted(lambda r: r.asset_id.id)"/>
-            <t t-set="name_report" t-value="'ANNUAL ACCOUNTING DEPRECIATION PLAN'"/>
-            <t t-set="mounth_name" t-value="'accounting depreciation'"/>
+            <t t-set="name_report" t-value="o.get_names('name_report')"/>
+            <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
         <t t-if="o.type_report == 'tax'">
             <t t-set="groups" t-value="o.asset_bg_group_ids.sorted(lambda r: r.asset_id.id)"/>
-            <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
-            <t t-set="mounth_name" t-value="'tax depreciation'"/>
+            <t t-set="name_report" t-value="o.get_names('name_report')"/>
+            <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
         <t t-if="o.type_report == 'boot'">
             <t t-set="groups" t-value="o.asset_group_ids.sorted(lambda r: r.asset_id.id)"/>
-            <t t-set="name_report" t-value="'ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN'"/>
-            <t t-set="mounth_name" t-value="'accounting/tax depreciation'"/>
+            <t t-set="name_report" t-value="o.get_names('name_report')"/>
+            <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
             <t t-set="rowspan" t-value="2"/>
         </t>
         <t t-if="o.type_group == 'depreciation'">
             <t t-set="groups" t-value="o.asset_category_ids.sorted(lambda r: r.profile_id.id)"/>
-            <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
-            <t t-set="mounth_name" t-value="'group by depreciation profile'"/>
+            <t t-set="name_report" t-value="o.get_names('name_report')"/>
+            <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
             <t t-set="res_model" t-value="'account.asset.profile'"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
         <t t-if="o.type_group == 'tax'">
             <t t-set="groups" t-value="o.asset_bg_category_ids.sorted(lambda r: r.profile_id.id)"/>
-            <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
-            <t t-set="mounth_name" t-value="'group by tax profile'"/>
+            <t t-set="name_report" t-value="o.get_names('name_report')"/>
+            <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
             <t t-set="res_model" t-value="'account.bg.asset.profile'"/>
             <t t-set="rowspan" t-value="1"/>
         </t>
@@ -63,18 +63,18 @@
                 <table class="table table-condensed" style="background-color: white;">
                     <thead>
                         <tr>
-                            <th class="text-center" style="vertical-align:top; width: 3%;"><span>Nr</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 22%;"><span>Description</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Periods/Percentage</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Commissioning</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciation Base</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value on Begin of year</span></th>
-                            <th class="text-center" style="vertical-align:top" t-att-colspan="len(o._get_periods())">
-                                Amount per month for <span t-esc="mounth_name"/>
+                            <th class="text-center" name="counter" style="vertical-align:top; width: 3%;"><span t-esc="o.get_names('counter')"/></th>
+                            <th class="text-center" name="description" style="vertical-align:top; width: 22%;"><span t-esc="o.get_names('description')"/></th>
+                            <th class="text-center" name="periods" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('periods')"/></th>
+                            <th class="text-center" name="commissioning" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('commissioning')"/></th>
+                            <th class="text-center" name="base" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('base')"/></th>
+                            <th class="text-center" name="begin" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('begin')"/></th>
+                            <th class="text-center" name="mounth" style="vertical-align:top" t-att-colspan="len(o._get_periods())">
+                                <span t-esc="o.get_names('mounth')"/><span t-esc="mounth_name"/>
                             </th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value for period</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value on End of year</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Residual Value</span></th>
+                            <th class="text-center" name="total" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('total')"/></th>
+                            <th class="text-center" name="end" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('end')"/></th>
+                            <th class="text-center" name="residual" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('residual')"/></th>
                         </tr>
                         <tr>
                             <th class="text-center" style="width: 5%;"><span>[01]</span></th>
@@ -106,7 +106,7 @@
                                         <t t-raw="group.profile_id.name"/></a>
                                     </td>
                                     <td style="width: 22%;" t-else="">
-                                        <span>Unknown</span>
+                                        <span t-esc="o.get_names('unknown')"/>
                                     </td>
                                 </t>
                                 <t t-if="o.type_group == 'none'">
@@ -118,7 +118,7 @@
                                         <t t-raw="group.asset_id.name"/></a>
                                     </td>
                                     <td style="width: 22%;" t-else="">
-                                        <span>Unknown</span>
+                                        <span t-esc="o.get_names('unknown')"/>
                                     </td>
 
                                 </t>
@@ -273,7 +273,7 @@
                         <tr class="active">
                             <td/>
                             <td>
-                                Total for <span t-esc="mounth_name"/>
+                                <span t-esc="o.get_names('total1')"/><span t-esc="mounth_name"/>
                             </td>
                             <td/>
                             <td/>
@@ -294,7 +294,7 @@
                         <tr t-if="o.compare or o.type_report == 'boot'">
                             <td style="border-top: none;"/>
                             <td  style="border-top: none;">
-                                Compare total for <span t-esc="mounth_name"/>
+                                <span t-esc="o.get_names('total2')"/><span t-esc="mounth_name"/>
                             </td>
                             <td style="border-top: none;"/>
                             <td style="border-top: none;"/>
@@ -334,34 +334,36 @@
 
             <t t-set="groups" t-value="o.asset_group_ids"/>
             <t t-if="o.type_report == 'depreciation'">
-                <t t-set="groups" t-value="o.asset_group_ids"/>
-                <t t-set="name_report" t-value="'ANNUAL ACCOUNTING DEPRECIATION PLAN'"/>
-                <t t-set="mounth_name" t-value="'accounting depreciation'"/>
+                <t t-set="groups" t-value="o.asset_group_ids.sorted(lambda r: r.asset_id.id)"/>
+                <t t-set="name_report" t-value="o.get_names('name_report')"/>
+                <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
+                <t t-set="rowspan" t-value="1"/>
             </t>
             <t t-if="o.type_report == 'tax'">
-                <t t-set="groups" t-value="o.asset_bg_group_ids"/>
-                <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
-                <t t-set="mounth_name" t-value="'tax depreciation'"/>
+                <t t-set="groups" t-value="o.asset_bg_group_ids.sorted(lambda r: r.asset_id.id)"/>
+                <t t-set="name_report" t-value="o.get_names('name_report')"/>
+                <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
+                <t t-set="rowspan" t-value="1"/>
             </t>
             <t t-if="o.type_report == 'boot'">
-                <t t-set="groups" t-value="o.asset_group_ids"/>
-                <t t-set="name_report" t-value="'ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN'"/>
-                <t t-set="mounth_name" t-value="'accounting/tax depreciation'"/>
+                <t t-set="groups" t-value="o.asset_group_ids.sorted(lambda r: r.asset_id.id)"/>
+                <t t-set="name_report" t-value="o.get_names('name_report')"/>
+                <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
+                <t t-set="rowspan" t-value="2"/>
             </t>
             <t t-if="o.type_group == 'depreciation'">
-                <t t-set="groups" t-value="o.asset_category_ids"/>
-                <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
-                <t t-set="mounth_name" t-value="'group by depreciation profile'"/>
-                <t t-set="res_model" t-value="'account.asset.profile'"/>
+                <t t-set="groups" t-value="o.asset_category_ids.sorted(lambda r: r.profile_id.id)"/>
+                <t t-set="name_report" t-value="o.get_names('name_report')"/>
+                <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
                 <t t-set="rowspan" t-value="1"/>
             </t>
             <t t-if="o.type_group == 'tax'">
-                <t t-set="groups" t-value="o.asset_bg_category_ids"/>
-                <t t-set="name_report" t-value="'ANNUAL TAX DEPRECIATION PLAN'"/>
-                <t t-set="mounth_name" t-value="'group by tax profile'"/>
-                <t t-set="res_model" t-value="'account.bg.asset.profile'"/>
+                <t t-set="groups" t-value="o.asset_bg_category_ids.sorted(lambda r: r.profile_id.id)"/>
+                <t t-set="name_report" t-value="o.get_names('name_report')"/>
+                <t t-set="mounth_name" t-value="o.get_names('mounth_name')"/>
                 <t t-set="rowspan" t-value="1"/>
             </t>
+
             <div class="page" size="A4_landscape">
                 <div class="row">
                     <div class="o_bulgaria_name">
@@ -379,18 +381,18 @@
                         <table class="table table-condensed">
                         <thead>
                             <tr>
-                                <th class="text-center" style="vertical-align:top; width: 2%;"><span>Nr</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 20%;"><span>Description</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Periods/Percentage</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Commissioning</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciation Base</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value on Begin of year</span></th>
-                                <th class="text-center" style="vertical-align:top; text-align: center;" t-att-colspan="len(o._get_periods())">
-                                    Amount per month for <span t-esc="mounth_name"/>
+                                <th class="text-center" name="counter" style="vertical-align:top; width: 3%;"><span t-esc="o.get_names('counter')"/></th>
+                                <th class="text-center" name="description" style="vertical-align:top; width: 22%;"><span t-esc="o.get_names('description')"/></th>
+                                <th class="text-center" name="periods" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('periods')"/></th>
+                                <th class="text-center" name="commissioning" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('commissioning')"/></th>
+                                <th class="text-center" name="base" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('base')"/></th>
+                                <th class="text-center" name="begin" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('begin')"/></th>
+                                <th class="text-center" name="mounth" style="vertical-align:top" t-att-colspan="len(o._get_periods())">
+                                    <span t-esc="o.get_names('mounth')"/><span t-esc="mounth_name"/>
                                 </th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value for period</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Depreciated Value on End of year</span></th>
-                                <th class="text-center" style="vertical-align:top; width: 5%;"><span>Residual Value</span></th>
+                                <th class="text-center" name="total" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('total')"/></th>
+                                <th class="text-center" name="end" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('end')"/></th>
+                                <th class="text-center" name="residual" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('residual')"/></th>
                             </tr>
                             <tr>
                                 <th class="text-center"><span>[01]</span></th>
@@ -418,7 +420,7 @@
                                             <t t-esc="group.profile_id.name"/>
                                         </td>
                                         <td style="width: 20%;" t-else="">
-                                            <span>Unknown</span>
+                                            <span t-esc="o.get_names('unknown')"/>
                                         </td>
                                     </t>
                                     <t t-if="o.type_group == 'none'">
@@ -426,7 +428,7 @@
                                             <span t-field="group.asset_id"/>
                                         </td>
                                         <td t-else="">
-                                            <span>Unknown</span>
+                                            <span t-esc="o.get_names('unknown')"/>
                                         </td>
                                     </t>
                                     <td/>
@@ -561,7 +563,7 @@
                             <tr>
                                 <td/>
                                 <td>
-                                    Total for <span t-esc="mounth_name"/>
+                                    <span t-esc="o.get_names('total1')"/><span t-esc="mounth_name"/>
                                 </td>
                                 <td/>
                                 <td class="text-right"><span t-esc="depr_group_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
@@ -579,7 +581,7 @@
                             <tr t-if="o.compare or o.type_report == 'boot'">
                                 <td style="border-top: none;"/>
                                 <td  style="border-top: none;">
-                                    Compare total for <span t-esc="mounth_name"/>
+                                    <span t-esc="o.get_names('total1')"/><span t-esc="mounth_name"/>
                                 </td>
                                 <td style="border-top: none;"/>
                                 <td style="border-top: none;" class="text-right"><span t-esc="depr_group_base_compare" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>

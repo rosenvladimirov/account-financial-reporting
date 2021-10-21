@@ -95,6 +95,71 @@ class ReportAccountAccAsset(models.TransientModel):
         retr.append({'name': _('Export to XLSX'), 'action': 'print_report', 'data_id': 'asset', 'ttype': 'xlsx'})
         return retr
 
+    def get_names(self, name):
+        if name == 'counter':
+            return _('Nr')
+        elif name == 'description':
+            return _('Description')
+        elif name == 'periods':
+            return _('Periods/Percentage')
+        elif name == 'commissioning':
+            return _('Commissioning')
+        elif name == 'base':
+            return _('Depreciation Base')
+        elif name == 'begin':
+            return _('Depreciated Value on Begin of year')
+        elif name == 'mounth':
+            return _('Amount per month for')
+        elif name == 'total':
+            return _('Depreciated Value for period')
+        elif name == 'end':
+            return _('Depreciated Value on End of year')
+        elif name == 'residual':
+            return _('Residual Value')
+        elif name == 'unknown':
+            return _('Unknown')
+        elif name == 'total1':
+            return _('Total for')
+        elif name == 'tatal2':
+            return _('Compare total for')
+
+        if self.type_report == 'depreciation':
+            if name == 'name_report':
+                return _('ANNUAL ACCOUNTING DEPRECIATION PLAN')
+            elif name == 'mounth_name':
+                return _('accounting depreciation')
+            else:
+                return _('ANNUAL ACCOUNTING DEPRECIATION PLAN')
+        elif self.type_report == 'tax':
+            if name == 'name_report':
+                return _('ANNUAL TAX DEPRECIATION PLAN')
+            elif name == 'mounth_name':
+                return _('tax depreciation')
+            else:
+                return _('ANNUAL TAX DEPRECIATION PLAN')
+        elif self.type_report == 'boot':
+            if name == 'name_report':
+                return _('ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN')
+            elif name == 'mounth_name':
+                return _('accounting/tax depreciation')
+            else:
+                return _('ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN')
+
+        if self.type_group == 'depreciation':
+            if name == 'name_report':
+                return _('ANNUAL TAX DEPRECIATION PLAN')
+            elif name == 'mounth_name':
+                return _('group by depreciation profile')
+            else:
+                return _('ANNUAL TAX DEPRECIATION PLAN')
+        elif self.type_group == 'tax':
+            if name == 'name_report':
+                return _('ANNUAL TAX DEPRECIATION PLAN')
+            elif name == 'mounth_name':
+                return _('group by tax profile')
+            else:
+                return _('ANNUAL TAX DEPRECIATION PLAN')
+
     @api.multi
     def compute_data_for_report(self):
         self.ensure_one()

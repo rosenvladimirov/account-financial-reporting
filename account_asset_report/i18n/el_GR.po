@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-07-12 19:13+0000\n"
-"PO-Revision-Date: 2021-07-12 19:13+0000\n"
+"POT-Creation-Date: 2021-10-22 12:15+0000\n"
+"PO-Revision-Date: 2021-10-22 12:15+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,9 +16,57 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:128
+#: code:addons/account_asset_report/report/account_account_asset.py:132
+#: code:addons/account_asset_report/report/account_asset.py:174
+#: code:addons/account_asset_report/report/account_asset.py:178
+#, python-format
+msgid "ANNUAL ACCOUNTING DEPRECIATION PLAN"
+msgstr "ANNUAL ACCOUNTING DEPRECIATION PLAN"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:142
+#: code:addons/account_asset_report/report/account_account_asset.py:146
+#: code:addons/account_asset_report/report/account_asset.py:188
+#: code:addons/account_asset_report/report/account_asset.py:192
+#, python-format
+msgid "ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN"
+msgstr "ANNUAL ACCOUNTING/TAX DEPRECIATION PLAN"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:135
+#: code:addons/account_asset_report/report/account_account_asset.py:139
+#: code:addons/account_asset_report/report/account_account_asset.py:150
+#: code:addons/account_asset_report/report/account_account_asset.py:154
+#: code:addons/account_asset_report/report/account_account_asset.py:157
+#: code:addons/account_asset_report/report/account_account_asset.py:161
+#: code:addons/account_asset_report/report/account_asset.py:181
+#: code:addons/account_asset_report/report/account_asset.py:185
+#: code:addons/account_asset_report/report/account_asset.py:196
+#: code:addons/account_asset_report/report/account_asset.py:200
+#: code:addons/account_asset_report/report/account_asset.py:203
+#: code:addons/account_asset_report/report/account_asset.py:207
+#, python-format
+msgid "ANNUAL TAX DEPRECIATION PLAN"
+msgstr "ANNUAL TAX DEPRECIATION PLAN"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:21
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_account_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_account_id
+#, python-format
+msgid "Account"
+msgstr "Λογαριασμός"
+
+#. module: account_asset_report
 #: model:ir.actions.report,name:account_asset_report.action_report_account_asset_xlsx
 msgid "Account Asset"
 msgstr "Account Asset"
+
+#. module: account_asset_report
+#: model:ir.actions.report,name:account_asset_report.action_report_account_acc_asset_xlsx
+msgid "Account Asset base on Account"
+msgstr "Account Asset base on Account"
 
 #. module: account_asset_report
 #: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
@@ -32,6 +80,29 @@ msgid "Accounting depreciation plan"
 msgstr "Accounting depreciation plan"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:15
+#, python-format
+msgid "Accounting depreciation report"
+msgstr "Accounting depreciation report"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:25
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_amount_currency
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_amount_currency
+#, python-format
+msgid "Amount Currency"
+msgstr "Ποσό Σχετ. Νομίσματος"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:112
+#: code:addons/account_asset_report/report/account_asset.py:158
+#, python-format
+msgid "Amount per month for"
+msgstr "Amount per month for"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_asset_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_asset_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_asset_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_asset_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_asset_id
@@ -60,11 +131,13 @@ msgid "Asset Category"
 msgstr "Κατηγορία Παγίου"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_asset_detail_ids
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_detail_ids
 msgid "Asset Detail"
 msgstr "Asset Detail"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_asset_group_ids
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_asset_group_ids
 msgid "Asset Group"
 msgstr "Asset Group"
@@ -84,10 +157,40 @@ msgid "Asset depreciation"
 msgstr "Asset depreciation"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:24
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_balance
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_balance
+#, python-format
+msgid "Balance"
+msgstr "Υπόλοιπο"
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_source:0
+msgid "Base on account movies"
+msgstr "Base on account movies"
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_source:0
+msgid "Base on asset"
+msgstr "Base on asset"
+
+#. module: account_asset_report
 #: selection:account.asset.report.wizard,type_report:0
 #: selection:report_account_asset,type_report:0
 msgid "Boot"
 msgstr "Boot"
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,base_type:0
+#: selection:report_account_asset,base_type:0
+msgid "By asset"
+msgstr "By asset"
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,base_type:0
+#: selection:report_account_asset,base_type:0
+msgid "By profile"
+msgstr "By profile"
 
 #. module: account_asset_report
 #: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
@@ -95,15 +198,23 @@ msgid "Cancel"
 msgstr "Cancel"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:21
+#: code:addons/account_asset_report/report/account_account_asset.py:106
+#: code:addons/account_asset_report/report/account_asset.py:150
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:24
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_date_start
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_date_start
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_date_start
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_date_start
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_date_start
 #, python-format
 msgid "Commissioning"
 msgstr "Commissioning"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_company_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_company_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_company_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_company_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_company_id
@@ -121,7 +232,17 @@ msgid "Compare depreciation board"
 msgstr "Compare depreciation board"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:124
+#: code:addons/account_asset_report/report/account_asset.py:170
+#, python-format
+msgid "Compare total for"
+msgstr "Compare total for"
+
+#. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_create_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_create_uid
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_create_uid
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_create_uid
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_create_uid
@@ -134,6 +255,9 @@ msgstr "Δημιουργήθηκε από"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_create_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_create_date
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_create_date
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_create_date
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_create_date
@@ -145,40 +269,100 @@ msgid "Created on"
 msgstr "Δημιουργήθηκε στις"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:23
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_credit
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_credit
+#, python-format
+msgid "Credit"
+msgstr "Πίστωση"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_company_currency_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_currency_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_company_currency_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_currency_id
+msgid "Currency"
+msgstr "Νόμισμα"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_date_at
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_at
 msgid "Date At"
 msgstr "Date At"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_date_from
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_from
 msgid "Date From"
 msgstr "Date From"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_date_to
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_to
 msgid "Date To"
 msgstr "Date To"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset.py:152
+#, python-format
+msgid "Date on remove"
+msgstr "Date on remove"
+
+#. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_range_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_date_range_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_range_id
 msgid "Date range"
 msgstr "Λογιστική Περίοδος"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_range_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_date_range_name
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_date_range_name
 msgid "Date range name"
 msgstr "Date range name"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:23
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:22
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_debit
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_debit
+#, python-format
+msgid "Debit"
+msgstr "Χρέωση"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:114
+#: code:addons/account_asset_report/report/account_asset.py:160
+#, python-format
+msgid "Depreciated Value for period"
+msgstr "Depreciated Value for period"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:110
+#: code:addons/account_asset_report/report/account_asset.py:156
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:26
 #, python-format
 msgid "Depreciated Value on Begin of year"
 msgstr "Depreciated Value on Begin of year"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:22
+#: code:addons/account_asset_report/report/account_account_asset.py:116
+#: code:addons/account_asset_report/report/account_asset.py:162
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:37
+#, python-format
+msgid "Depreciated Value on End of year"
+msgstr "Depreciated Value on End of year"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:39
+#, python-format
+msgid "Depreciated Value on Period"
+msgstr "Depreciated Value on Period"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:108
+#: code:addons/account_asset_report/report/account_asset.py:154
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:25
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_base
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation_base
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_depreciation_base
@@ -227,7 +411,9 @@ msgstr "Depreciation profile"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_depreciation_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_depreciation_report
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_depreciation_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_depreciation_report
 msgid "Depreciation report"
 msgstr "Depreciation report"
 
@@ -352,10 +538,13 @@ msgid "Depreciation9"
 msgstr "Depreciation9"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:102
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:20
+#: code:addons/account_asset_report/report/account_asset.py:146
 #: code:addons/account_asset_report/report/account_asset_xlsx.py:20
 #, python-format
 msgid "Description"
-msgstr "Description"
+msgstr "Περιγραφή"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_detail_id
@@ -364,7 +553,11 @@ msgstr "Detail Asset Report"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_acc_xlsx_display_name
 #: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_xlsx_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_display_name
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_display_name
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_display_name
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_display_name
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_display_name
@@ -391,12 +584,20 @@ msgid "Export XLSX"
 msgstr "Export XLSX"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset.py:124
+#: code:addons/account_asset_report/report/account_account_asset.py:95
+#: code:addons/account_asset_report/report/account_asset.py:139
 #, python-format
 msgid "Export to XLSX"
 msgstr "Export to XLSX"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_fiscal_method_percentage
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_fiscal_method_percentage
+msgid "Fiscal Percentage per Year"
+msgstr "Fiscal Percentage per Year"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_fy_date_from
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_fy_date_from
 msgid "Fy Date From"
 msgstr "Fy Date From"
@@ -408,8 +609,24 @@ msgid "Group By"
 msgstr "Ομαδοποίηση κατά"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_base_type
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_base_type
+msgid "Group by"
+msgstr "Ομαδοποίηση κατά"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_group_periods
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_periods
+msgid "Group periods"
+msgstr "Group periods"
+
+#. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_acc_xlsx_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_xlsx_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_id
@@ -421,8 +638,18 @@ msgid "ID"
 msgstr "Κωδικός"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_include_old
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_include_old
+msgid "Include fully depreciated ones"
+msgstr "Include fully depreciated ones"
+
+#. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_acc_xlsx___last_update
 #: model:ir.model.fields,field_description:account_asset_report.field_report_a_f_r_account_asset_xlsx___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail___last_update
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group___last_update
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset___last_update
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail___last_update
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group___last_update
@@ -435,6 +662,9 @@ msgstr "Τελευταία τροποποίηση στις"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_write_uid
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_write_uid
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_write_uid
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_write_uid
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_write_uid
@@ -447,6 +677,9 @@ msgstr "Τελευταία Ενημέρωση από"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_write_date
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_write_date
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_write_date
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_write_date
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_write_date
@@ -458,15 +691,30 @@ msgid "Last Updated on"
 msgstr "Τελευταία Ενημέρωση στις"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:28
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:32
 #, python-format
 msgid "Month %s"
 msgstr "Month %s"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_name
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_name
 msgid "Name"
 msgstr "Περιγραφή"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:100
+#: code:addons/account_asset_report/report/account_asset.py:144
+#, python-format
+msgid "Nr"
+msgstr "Nr"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_method_number
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_method_number
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_profile_method_number
+msgid "Number"
+msgstr "Αριθμός"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_parent_id
@@ -480,6 +728,7 @@ msgid "Parent Asset Profile Report"
 msgstr "Parent Asset Profile Report"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_report_group_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_category_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_group_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_report_group_id
@@ -487,13 +736,39 @@ msgid "Parent Asset Report"
 msgstr "Parent Asset Report"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:53
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:22
+#, python-format
+msgid "Percentage"
+msgstr "Percentage"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_method_number
+msgid "Percentage per Year"
+msgstr "Percentage per Year"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:36
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:65
 #, python-format
 msgid "Period at filter"
 msgstr "Period at filter"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset.py:123
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:21
+#, python-format
+msgid "Periods"
+msgstr "Periods"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:104
+#: code:addons/account_asset_report/report/account_asset.py:148
+#, python-format
+msgid "Periods/Percentage"
+msgstr "Periods/Percentage"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:94
+#: code:addons/account_asset_report/report/account_asset.py:138
 #, python-format
 msgid "Print to PDF"
 msgstr "Print to PDF"
@@ -519,6 +794,8 @@ msgid "Quart4"
 msgstr "Quart4"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_report_id
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_report_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_report_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_report_id
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_report_id
@@ -529,6 +806,7 @@ msgid "Report"
 msgstr "Αναφορά"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_group_child_ids
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_group_child_ids
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_profile_child_ids
 #: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_group_child_ids
@@ -547,12 +825,32 @@ msgid "Residual"
 msgstr "Residual"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:118
+#: code:addons/account_asset_report/report/account_asset.py:164
+#, python-format
+msgid "Residual Value"
+msgstr "Residual Value"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_threshold
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_threshold
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_threshold
+msgid "Show only on up the threshold"
+msgstr "Show only on up the threshold"
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_type_source
+msgid "Source"
+msgstr "Πηγή"
+
+#. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_date_from
 msgid "Start Date"
 msgstr "Ημερομηνία Έναρξης"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:54
+#: code:addons/account_asset_report/report/account_account_asset_xlsx.py:37
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:66
 #, python-format
 msgid "Target type depreciation"
 msgstr "Target type depreciation"
@@ -570,10 +868,50 @@ msgid "Tax profile"
 msgstr "Tax profile"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/wizard/account_asset_wizard.py:76
+#: model:ir.model.fields,help:account_asset_report.field_report_account_acc_asset_detail_balance
+#: model:ir.model.fields,help:account_asset_report.field_report_account_acc_asset_group_balance
+msgid "Technical field holding the debit - credit in order to open meaningful graph views from reports"
+msgstr "Technical field holding the debit - credit in order to open meaningful graph views from reports"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/wizard/account_asset_wizard.py:115
 #, python-format
 msgid "The Company in the Vat Report Wizard and in Date Range must be the same."
 msgstr "The Company in the Vat Report Wizard and in Date Range must be the same."
+
+#. module: account_asset_report
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_bg_detail_fiscal_method_percentage
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_bg_group_fiscal_method_percentage
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_bg_profile_method_number
+msgid "The Percentage per year needed to depreciate your asset"
+msgstr "The Percentage per year needed to depreciate your asset"
+
+#. module: account_asset_report
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_detail_method_number
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_group_method_number
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_profile_method_number
+msgid "The meaning of this parameter depends on the Time Method.\n"
+"  * Number of Years: Specify the number of years for the depreciation.\n"
+"  * Number of Depreciations: Fix the number of depreciation lines and the time between 2 depreciations.\n"
+"  * Ending Date: Choose the time between 2 depreciations and the date the depreciations won't go beyond."
+msgstr "The meaning of this parameter depends on the Time Method.\n"
+"  * Number of Years: Specify the number of years for the depreciation.\n"
+"  * Number of Depreciations: Fix the number of depreciation lines and the time between 2 depreciations.\n"
+"  * Ending Date: Choose the time between 2 depreciations and the date the depreciations won't go beyond."
+
+#. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_acc_asset_detail_threshold
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_bg_detail_threshold
+#: model:ir.model.fields,field_description:account_asset_report.field_report_account_asset_detail_threshold
+msgid "Threshold"
+msgstr "Threshold"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:122
+#: code:addons/account_asset_report/report/account_asset.py:168
+#, python-format
+msgid "Total for"
+msgstr "Total for"
 
 #. module: account_asset_report
 #: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_type_report
@@ -582,15 +920,27 @@ msgid "Type report"
 msgstr "Type report"
 
 #. module: account_asset_report
-#: code:addons/account_asset_report/report/account_asset_xlsx.py:42
+#: code:addons/account_asset_report/report/account_account_asset.py:120
+#: code:addons/account_asset_report/report/account_asset.py:166
+#: code:addons/account_asset_report/report/account_asset_xlsx.py:54
 #, python-format
 msgid "Unknown"
 msgstr "Unknown"
 
 #. module: account_asset_report
+#: model:ir.model.fields,field_description:account_asset_report.field_account_asset_report_wizard_use_year
+msgid "Use fiscal year"
+msgstr "Use fiscal year"
+
+#. module: account_asset_report
 #: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
 msgid "View"
 msgstr "Προβολή"
+
+#. module: account_asset_report
+#: selection:account.asset.report.wizard,type_report:0
+msgid "Without asset depreciation"
+msgstr "Without asset depreciation"
 
 #. module: account_asset_report
 #: selection:account.asset.report.wizard,type_group:0
@@ -606,6 +956,7 @@ msgstr "Έτος"
 #. module: account_asset_report
 #: model:ir.model.fields,help:account_asset_report.field_report_account_asset_bg_detail_date_start
 #: model:ir.model.fields,help:account_asset_report.field_report_account_asset_detail_date_start
+#: model:ir.model.fields,help:account_asset_report.field_report_account_asset_group_date_start
 msgid "You should manually add depreciation lines with the depreciations of previous fiscal years if the Depreciation Start Date is different from the date for which accounting entries need to be generated."
 msgstr "You should manually add depreciation lines with the depreciations of previous fiscal years if the Depreciation Start Date is different from the date for which accounting entries need to be generated."
 
@@ -615,14 +966,62 @@ msgid "account.asset.report.wizard"
 msgstr "account.asset.report.wizard"
 
 #. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:130
+#: code:addons/account_asset_report/report/account_asset.py:176
+#, python-format
+msgid "accounting depreciation"
+msgstr "accounting depreciation"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:144
+#: code:addons/account_asset_report/report/account_asset.py:190
+#, python-format
+msgid "accounting/tax depreciation"
+msgstr "accounting/tax depreciation"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:152
+#: code:addons/account_asset_report/report/account_asset.py:198
+#, python-format
+msgid "group by depreciation profile"
+msgstr "group by depreciation profile"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:159
+#: code:addons/account_asset_report/report/account_asset.py:205
+#, python-format
+msgid "group by tax profile"
+msgstr "group by tax profile"
+
+#. module: account_asset_report
 #: model:ir.ui.view,arch_db:account_asset_report.account_asset_report_report_wizard
 msgid "or"
 msgstr "ή"
 
 #. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_a_f_r_account_asset_acc_xlsx
+msgid "report.a_f_r.account_asset_acc_xlsx"
+msgstr "report.a_f_r.account_asset_acc_xlsx"
+
+#. module: account_asset_report
 #: model:ir.model,name:account_asset_report.model_report_a_f_r_account_asset_xlsx
 msgid "report.a_f_r.account_asset_xlsx"
 msgstr "report.a_f_r.account_asset_xlsx"
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_acc_asset
+msgid "report_account_acc_asset"
+msgstr "report_account_acc_asset"
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_acc_asset_detail
+msgid "report_account_acc_asset_detail"
+msgstr "report_account_acc_asset_detail"
+
+#. module: account_asset_report
+#: model:ir.model,name:account_asset_report.model_report_account_acc_asset_group
+msgid "report_account_acc_asset_group"
+msgstr "report_account_acc_asset_group"
 
 #. module: account_asset_report
 #: model:ir.model,name:account_asset_report.model_report_account_asset
@@ -658,4 +1057,11 @@ msgstr "report_account_asset_group"
 #: model:ir.model,name:account_asset_report.model_report_account_asset_profile
 msgid "report_account_asset_profile"
 msgstr "report_account_asset_profile"
+
+#. module: account_asset_report
+#: code:addons/account_asset_report/report/account_account_asset.py:137
+#: code:addons/account_asset_report/report/account_asset.py:183
+#, python-format
+msgid "tax depreciation"
+msgstr "tax depreciation"
 

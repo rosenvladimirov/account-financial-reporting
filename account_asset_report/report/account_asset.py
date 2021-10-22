@@ -26,6 +26,13 @@ class ReportAccountAsset(models.TransientModel):
     fy_date_from = fields.Date()
     date_from = fields.Date()
     date_to = fields.Date()
+    base_type = fields.Selection([
+        ('asset', 'By asset'),
+        ('profile', 'By profile')
+    ],
+        string='Group by',
+        default='asset',
+    )
     type_report = fields.Selection([
         ('boot', 'Boot'),
         ('depreciation', 'Asset depreciation'),
@@ -47,6 +54,9 @@ class ReportAccountAsset(models.TransientModel):
     )
     threshold = fields.Boolean(
         string='Show only on up the threshold'
+    )
+    group_periods = fields.Boolean(
+        string='Group periods',
     )
     asset_detail_ids = fields.One2many(
         comodel_name='report_account_asset_detail',
@@ -138,6 +148,8 @@ class ReportAccountAsset(models.TransientModel):
             return _('Periods/Percentage')
         elif name == 'commissioning':
             return _('Commissioning')
+        elif name == 'leave':
+            return _('Date on remove')
         elif name == 'base':
             return _('Depreciation Base')
         elif name == 'begin':

@@ -30,11 +30,19 @@ class AccountAssetReportWizard(models.TransientModel):
         string='Source',
         default='asset',
     )
+    base_type = fields.Selection([
+        ('asset', 'By asset'),
+        ('profile', 'By profile')
+    ],
+        string='Group by',
+        default='asset',
+    )
     type_report = fields.Selection([
             ('boot', 'Boot'),
             ('depreciation', 'Asset depreciation'),
             ('tax', 'Tax Asset depreciation'),
-        ],
+            ('none', 'Without asset depreciation'),
+    ],
         string='Type report',
         default='depreciation',
     )
@@ -46,6 +54,10 @@ class AccountAssetReportWizard(models.TransientModel):
         string='Group By',
         default='none',
     )
+    use_year = fields.Boolean(
+        string='Use fiscal year',
+        default=True,
+    )
     compare = fields.Boolean(
         string='Compare depreciation board'
     )
@@ -56,6 +68,9 @@ class AccountAssetReportWizard(models.TransientModel):
     include_old = fields.Boolean(
         string='Include fully depreciated ones',
         default=True,
+    )
+    group_periods = fields.Boolean(
+        string='Group periods',
     )
 
     @api.onchange('company_id')
@@ -80,6 +95,15 @@ class AccountAssetReportWizard(models.TransientModel):
         self.date_from = self.date_range_id.date_start
         self.date_to = self.date_range_id.date_end
         self.date_range_name = self.date_range_id.name
+
+    @api.onchange('base_type')
+    def onchange_base_type(self):
+        if self.base_type == 'profile':
+            self.type_report = 'none'
+            self.type_group = 'depreciation'
+        elif self.base_type == 'asset':
+            self.type_report = 'depreciation'
+            self.type_group = 'none'
 
     @api.multi
     @api.constrains('company_id', 'date_range_id')
@@ -155,6 +179,8 @@ class AccountAssetReportWizard(models.TransientModel):
             'compare': self.compare,
             'threshold': self.threshold,
             'include_old': self.include_old,
+            'base_type': self.base_type,
+            'group_periods': self.group_periods,
         }
 
     def _prepare_account_acc_asset_report(self):
@@ -167,6 +193,9 @@ class AccountAssetReportWizard(models.TransientModel):
             'date_from': self.date_from,
             'date_to': self.date_to,
             'threshold': self.threshold,
+            'include_old': self.include_old,
+            'base_type': self.base_type,
+            'group_periods': self.group_periods,
         }
 
     def _export(self, report_type):

@@ -19,7 +19,7 @@
                 </group>
                 <group name="filters">
                     <field name="use_year"/>
-                    <field name="compare" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
+                    <field name="compare" attrs="{'invisible': ['|', '|', ('type_source', '=', 'account'), ('base_type', '=', 'profile'), ('type_report', '=', 'boot')]}"/>
                     <field name="threshold"/>
                     <field name="base_type" widget="radio" class="oe_edit_only" options="{'horizontal': true}" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
                     <field name="type_report" widget="radio" attrs="{'invisible': ['|', ('type_source', '=', 'account'), ('base_type', '!=', 'asset')]}"/>

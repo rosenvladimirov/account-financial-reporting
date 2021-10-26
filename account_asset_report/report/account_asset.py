@@ -37,6 +37,7 @@ class ReportAccountAsset(models.TransientModel):
         ('boot', 'Boot'),
         ('depreciation', 'Asset depreciation'),
         ('tax', 'Tax Asset depreciation'),
+        ('none', 'Without asset depreciation'),
     ],
         string='Type report',
         default='depreciation',

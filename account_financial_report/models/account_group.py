@@ -60,8 +60,8 @@ class AccountGroup(models.Model):
 
     @api.depends('name', 'parent_id.complete_name')
     def _compute_complete_name(self):
-        lang = self.env.user.lang or 'en'
-        if lang != 'en':
+        lang = self.env.user.lang or None
+        if lang is not None and lang != 'en':
             for group in self.with_context(lang='en'):
                 if group.parent_id:
                     group.complete_name = '%s / %s' % (

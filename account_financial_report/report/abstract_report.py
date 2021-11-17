@@ -4,6 +4,7 @@
 from odoo import models, tools, fields, api, _
 
 import logging
+
 _logger = logging.getLogger(__name__)
 
 
@@ -33,15 +34,15 @@ class AbstractReport(models.AbstractModel):
         report_name = 'account_financial_report.report_vat_report_qweb'
         report_type = 'qweb'
         return self.env['ir.actions.report'].search(
-                [('report_name', '=', report_name),
-                 ('report_type', '=', report_type)], limit=1)
+            [('report_name', '=', report_name),
+             ('report_type', '=', report_type)], limit=1)
 
     def _get_default_xlsx(self):
         report_name = 'a_f_r.report_vat_report_xlsx'
         report_type = 'xlsx'
         return self.env['ir.actions.report'].search(
-                [('report_name', '=', report_name),
-                 ('report_type', '=', report_type)], limit=1)
+            [('report_name', '=', report_name),
+             ('report_type', '=', report_type)], limit=1)
 
     def _get_default_fillpdf(self):
         return False

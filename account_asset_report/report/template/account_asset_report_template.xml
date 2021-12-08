@@ -67,6 +67,7 @@
                             <th class="text-center" name="description" style="vertical-align:top; width: 22%;"><span t-esc="o.get_names('description')"/></th>
                             <th class="text-center" name="periods" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('periods')"/></th>
                             <th class="text-center" name="commissioning" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('commissioning')"/></th>
+                            <th class="text-center" name="fy_commissioning" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('fy_commissioning')"/></th>
                             <th class="text-center" name="leave" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('leave')"/></th>
                             <th class="text-center" name="base" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('base')"/></th>
                             <th class="text-center" name="begin" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('begin')"/></th>
@@ -76,6 +77,7 @@
                             <th class="text-center" name="total" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('total')"/></th>
                             <th class="text-center" name="end" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('end')"/></th>
                             <th class="text-center" name="residual" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('residual')"/></th>
+                            <th class="text-center" name="fy_residual" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('fy_residual')"/></th>
                         </tr>
                         <tr>
                             <th class="text-center" style="width: 5%;"><span>[01]</span></th>
@@ -85,12 +87,14 @@
                             <th class="text-center" style="width: 5%;"><span>[05]</span></th>
                             <th class="text-center" style="width: 5%;"><span>[06]</span></th>
                             <th class="text-center" style="width: 5%;"><span>[07]</span></th>
+                            <th class="text-center" style="width: 5%;"><span>[08]</span></th>
                             <th class="text-center" style="vertical-align:top; text-align: center;" t-foreach="o._get_periods(type='month')" t-as="line">
                                 [<span t-esc="line"/>]
                             </th>
-                            <th class="text-center" style="width: 5%;"><span>[08]</span></th>
                             <th class="text-center" style="width: 5%;"><span>[09]</span></th>
                             <th class="text-center" style="width: 5%;"><span>[10]</span></th>
+                            <th class="text-center" style="width: 5%;"><span>[11]</span></th>
+                            <th class="text-center" style="width: 5%;"><span>[12]</span></th>
                         </tr>
                     </thead>
                     <tbody>

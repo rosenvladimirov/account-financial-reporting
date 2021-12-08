@@ -149,6 +149,8 @@ class ReportAccountAsset(models.TransientModel):
             return _('Periods/Percentage')
         elif name == 'commissioning':
             return _('Commissioning')
+        elif name == 'fy_commissioning':
+            return _('FY Commissioning')
         elif name == 'leave':
             return _('Date on remove')
         elif name == 'base':
@@ -163,6 +165,8 @@ class ReportAccountAsset(models.TransientModel):
             return _('Depreciated Value on End of year')
         elif name == 'residual':
             return _('Residual Value')
+        elif name == 'fy_residual':
+            return _('FY Residual Value')
         elif name == 'unknown':
             return _('Unknown')
         elif name == 'total1':
@@ -496,6 +500,8 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         for line in self.asset_detail_ids:
             line.threshold = line.profile_id.method_time == 'number' and line.profile_id.method_number == 1
             line.depreciation_base = line.asset_id.depreciation_base
+            line.fy_depreciation_base = line.asset_id.with_context(
+                dict(self._context, force_date=fields.Date.from_string(self.date_from))).fy_depreciation_base
             line.depreciation_begin = line.asset_id.with_context(
                 dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_begin_depreciated
             line.depreciation_period = sum(self._get_periods(line=line, type='depreciation'))
@@ -536,7 +542,12 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
             line.depreciation_begin = sum([x.depreciation_begin for x in line.child_ids])
             line.depreciation_period = sum([x.depreciation_period for x in line.child_ids])
             line.depreciation_end = sum([x.depreciation_end for x in line.child_ids])
-            line.residual = sum([x.residual for x in line.child_ids])
+            line.residual = 0.0
+            line.fy_residual = 0.0
+            for x in line.child_ids:
+                line.residual += x.residual
+                line.fy_residual += x.with_context(
+                    dict(self._context, force_date=fields.Date.from_string(self.date_from))).fy_residual
 
         # _inject_depreciation_bg_detail
         for line in self.asset_bg_detail_ids:
@@ -628,10 +639,12 @@ class ReportAccountAssetDetail(models.TransientModel):
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     method_number = fields.Integer(related="asset_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
     threshold = fields.Boolean()
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
@@ -684,10 +697,12 @@ class ReportAccountAssetGroup(models.TransientModel):
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     method_number = fields.Integer(related="asset_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -738,10 +753,12 @@ class ReportAccountAssetProfile(models.TransientModel):
     date_start = fields.Date('Commissioning', compute="_compute_date_start")
     method_number = fields.Integer(related="profile_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -819,10 +836,12 @@ class ReportAccountAssetBG(models.TransientModel):
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     fiscal_method_percentage = fields.Float(related="asset_id.fiscal_method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -878,10 +897,12 @@ class ReportAccountAssetBGGroup(models.TransientModel):
     )
     fiscal_method_percentage = fields.Float(related="asset_id.fiscal_method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))
@@ -932,10 +953,12 @@ class ReportAccountAssetBGProfile(models.TransientModel):
     date_start = fields.Date('Commissioning', compute="_compute_date_start")
     method_number = fields.Float(related="profile_id.method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
     depreciation1 = fields.Float(digits=(16, 2))
     depreciation2 = fields.Float(digits=(16, 2))
     depreciation3 = fields.Float(digits=(16, 2))

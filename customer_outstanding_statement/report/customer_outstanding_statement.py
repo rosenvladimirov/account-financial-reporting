@@ -18,6 +18,7 @@ from odoo.tools import pycompat
 from odoo.exceptions import UserError
 
 import logging
+
 _logger = logging.getLogger(__name__)
 
 try:
@@ -29,6 +30,7 @@ try:
     # This is done on purpose: it prevents incidental or malicious execution of
     # Python code that may break the security of the server.
     from jinja2.sandbox import SandboxedEnvironment
+
     mako_template_env = SandboxedEnvironment(
         block_start_string="<%",
         block_end_string="%>",
@@ -38,8 +40,8 @@ try:
         comment_end_string="</%doc>",
         line_statement_prefix="%",
         line_comment_prefix="##",
-        trim_blocks=True,               # do not output newline after blocks
-        autoescape=True,                # XML/HTML automatic escaping
+        trim_blocks=True,  # do not output newline after blocks
+        autoescape=True,  # XML/HTML automatic escaping
     )
     mako_template_env.globals.update({
         'str': str,
@@ -59,7 +61,7 @@ try:
         # dateutil.relativedelta is an old-style class and cannot be directly
         # instanciated wihtin a jinja2 expression, so a lambda "proxy" is
         # is needed, apparently.
-        'relativedelta': lambda *a, **kw : relativedelta.relativedelta(*a, **kw),
+        'relativedelta': lambda *a, **kw: relativedelta.relativedelta(*a, **kw),
     })
     mako_safe_template_env = copy.copy(mako_template_env)
     mako_safe_template_env.autoescape = False
@@ -462,7 +464,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
                 render_result = template.render(variables)
             except Exception:
                 _logger.info("Failed to render template %r using values %r" % (template, variables), exc_info=True)
-                raise UserError(_("Failed to render template %r using values %r")% (template, variables))
+                raise UserError(_("Failed to render template %r using values %r") % (template, variables))
             if render_result == u"False":
                 render_result = u""
             return render_result
@@ -502,13 +504,16 @@ class CustomerOutstandingStatement(models.AbstractModel):
             company_id, partner_ids, date_end, account_type)
 
         for partner_id in partner_ids:
-            lines_to_display[partner_id], amount_due[partner_id], amount_due_untaxed[partner_id], amount_due_tax[partner_id], amount_due_total[partner_id] = {}, {}, {}, {}, {}
+            lines_to_display[partner_id], amount_due[partner_id], amount_due_untaxed[partner_id], amount_due_tax[
+                partner_id], amount_due_total[partner_id] = {}, {}, {}, {}, {}
             currency_to_display[partner_id] = {}
             today_display[partner_id] = self._format_date_to_partner_lang(
                 today, partner_id)
             date_end_display[partner_id] = self._format_date_to_partner_lang(
                 date_end, partner_id)
             for line in lines[partner_id]:
+                if data['show_aging_buckets'] and line['open_amount'] == 0.0:
+                    continue
                 line['invoice_id'] = self.env['account.invoice']
                 line['sale_order_id'] = self.env['sale.order']
                 line['stock_picking_id'] = self.env['stock.picking']
@@ -529,7 +534,8 @@ class CustomerOutstandingStatement(models.AbstractModel):
                     line['date_maturity'], partner_id)
                 move_line = self.env['account.move'].browse([line['move_move_id']])
                 # _logger.info("MOVE %s" % move_line)
-                line['invoice_id'] = move_line.line_ids and move_line.with_context(lang=self.env['res.partner'].browse(partner_id).lang).line_ids[0].invoice_id or False
+                line['invoice_id'] = move_line.line_ids and move_line.with_context(
+                    lang=self.env['res.partner'].browse(partner_id).lang).line_ids[0].invoice_id or False
                 # if line['invoice_id']:
                 #     _logger.info('INVOICE-MOVE %s:%s' % (move_line, line['invoice_id']))
                 if isinstance(account_invoice_ids, (list)):
@@ -556,7 +562,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
                             line['sale_order_id'] |= sale_line.order_id
                             any_sale = True
                 lines_to_display[partner_id][currency].append(line)
-                #_logger.info("LINE %s" % line)
+                # _logger.info("LINE %s" % line)
 
         if data['show_aging_buckets']:
             buckets = self._get_account_show_buckets(
@@ -591,6 +597,7 @@ class CustomerOutstandingStatement(models.AbstractModel):
                     for line_to_filter_end in line_to_filter_curr:
                         if line_to_filter_end['open_amount'] != 0:
                             lines_to_display_final[partner][curr].append(line_to_filter_end)
+
         # _logger.info("PROPERTIES %s:%s:%s:%s" % (data, product_prop_static, print_properties, static_template_id))
         company = self.env['res.company'].browse(company_id)
         values = {

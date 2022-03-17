@@ -22,6 +22,12 @@ class JournalLedgerXslx(models.AbstractModel):
                 'width': 18
             },
             {
+                'header': _('Invoice'),
+                'field': 'invoice_id',
+                'type': 'many2one',
+                'width': 18
+            },
+            {
                 'header': _('Date'),
                 'field': 'date',
                 'width': 11
@@ -239,7 +245,7 @@ class JournalLedgerXslx(models.AbstractModel):
         for move in moves:
             for line in move.report_move_line_ids:
                 self.write_line(line)
-            self.row_pos += 1
+            # self.row_pos += 1
 
     def _generate_taxes_summary(self, workbook, report, sheet_name, tax_lines):
         self.workbook = workbook

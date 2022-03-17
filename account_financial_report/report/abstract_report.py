@@ -70,7 +70,7 @@ WHERE COALESCE(
         self.env.cr.execute(query, ("%s seconds" % seconds,))
 
     def get_buttons(self, given_context=None):
-        _logger.info("GET BUTTONS %s-%s" % (self, given_context))
+        # _logger.info("GET BUTTONS %s-%s" % (self, given_context))
         retr = []
         retr.append({'name': _('Print'), 'action': 'print_report', 'data_id': False, 'ttype': 'qweb-pdf'})
         retr.append({'name': _('Export'), 'action': 'print_report', 'data_id': False, 'ttype': 'xlsx'})

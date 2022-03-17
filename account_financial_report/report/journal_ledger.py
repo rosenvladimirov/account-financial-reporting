@@ -853,6 +853,14 @@ class ReportJournalLedgerMoveLine(models.TransientModel):
         required=True,
         ondelete='cascade',
     )
+    move_id = fields.Many2one(
+        comodel_name='account.move',
+        related='move_line_id.move_id'
+    )
+    invoice_id = fields.Many2one(
+        comodel_name='account.invoice',
+        related='move_line_id.invoice_id'
+    )
     account_id = fields.Many2one(
         comodel_name='account.account'
     )

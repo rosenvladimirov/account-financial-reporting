@@ -143,6 +143,8 @@ class ReportAccountAsset(models.TransientModel):
     def get_names(self, name):
         if name == 'counter':
             return _('Nr')
+        elif name == 'state':
+            return _('State')
         elif name == 'description':
             return _('Description')
         elif name == 'periods':
@@ -249,7 +251,7 @@ class ReportAccountAsset(models.TransientModel):
     (report_id, create_uid, create_date, company_id, asset_id)
     (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
     FROM account_asset acc
-    WHERE acc.type = 'view' AND acc.active = TRUE)"""
+    WHERE acc.type = 'view' AND acc.active = TRUE AND acc.state != 'draft')"""
         query_inject_depreciation_params = (
             self.id, self.env.uid, self.company_id.id,
         )
@@ -267,7 +269,7 @@ class ReportAccountAsset(models.TransientModel):
 (report_id, create_uid, create_date, company_id, asset_id)
 (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
     FROM account_asset acc
-    WHERE acc.type = 'view' AND acc.active = TRUE)"""
+    WHERE acc.type = 'view' AND acc.active = TRUE AND acc.state != 'draft')"""
         query_inject_depreciation_params = (
             self.id, self.env.uid, self.company_id.id,
         )
@@ -289,11 +291,12 @@ class ReportAccountAsset(models.TransientModel):
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %%s AND (asset.move_check = TRUE OR asset.init_entry) AND asset.type = 'depreciate' AND asset.line_date::varchar = ANY (ARRAY[%s]) ORDER BY 1$$, $$VALUES %s$$) AS t (%s))
 INSERT INTO report_account_asset_detail
-    (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, %s)
-SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id, %s
+    (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, state, %s)
+SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id, acc.state, %s
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
+    WHERE acc.active = TRUE AND acc.state != 'draft'
     ORDER BY asset_id;""" % (
                 ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
                 ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
@@ -304,28 +307,40 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
             self.company_id.id, self.id, self.env.uid, self.company_id.id,
         )
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        # inserd old assets
+        # insert old assets
         query_inject_depreciation = \
             """WITH depreciation AS
 (SELECT DISTINCT ON (asset.asset_id) asset_id, acc.parent_id, acc.profile_id, asset.line_date FROM account_asset_line asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %s AND asset.type = 'depreciate')
-INSERT INTO report_account_asset_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id)
-    SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id
+INSERT INTO report_account_asset_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, state)
+    SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, asset.asset_id, acc.parent_id, acc.profile_id, 'old'
         FROM depreciation asset
         INNER JOIN account_asset AS acc
             ON asset.asset_id = acc.id
         FULL JOIN report_account_asset_detail detail
             ON detail.report_id = %s AND detail.asset_id = asset.asset_id
-        WHERE line_date < %s AND detail.asset_id IS NULL
+        WHERE line_date < %s AND detail.asset_id IS NULL AND acc.active = TRUE AND acc.state != 'draft'
         ORDER BY asset_id"""
         query_inject_depreciation_params = (
             self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id, self.date_from,
         )
         _logger.info("SQL INSERT OLDS AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        # insert all without desperation
+        query_inject_depreciation = \
+            """INSERT INTO report_account_asset_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, state)
+    SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, asset.id, asset.parent_id, asset.profile_id, asset.state
+        FROM account_asset asset
+        WHERE asset.active = TRUE AND asset.state != 'draft' AND asset.method_number = 0
+        ORDER BY id"""
+        query_inject_depreciation_params = (
+            self.id, self.env.uid, self.company_id.id,
+        )
+        # _logger.info("SQL INSERT WITHOUT AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
     def _inject_depreciation_group(self):
@@ -343,7 +358,7 @@ UPDATE report_account_asset_group grp
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE grp.report_id = %%s AND grp.asset_id = acc.parent_id
+    WHERE grp.report_id = %%s AND grp.asset_id = acc.parent_id AND acc.active = TRUE AND acc.state != 'draft'
     GROUP BY acc.parent_id
     ORDER BY acc.parent_id);""" % (
                 ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
@@ -373,6 +388,7 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
+    WHERE acc.active = TRUE AND acc.state != 'draft'
     GROUP BY acc.profile_id
     ORDER BY acc.profile_id;""" % (
                 ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
@@ -402,6 +418,7 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
+    WHERE acc.active = TRUE AND acc.state != 'draft'
     ORDER BY asset_id;""" % (
                 ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
                 ",".join(["('%s')" % x.strftime('%Y-%m-%d')[:10].replace('-', '') for x in date_range]),
@@ -414,27 +431,39 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
         # _logger.info("SQL BEFORE %s" % query_inject_taxtags)
         # _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
-        # inserd old assets
+        # insert old assets
         query_inject_depreciation = \
             """WITH depreciation AS
 (SELECT DISTINCT ON (asset_id) asset_id, acc.parent_id, acc.tax_profile_id, asset.line_date  FROM account_asset_line asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
     WHERE acc.company_id = %s AND (asset.type = 'depreciate' OR asset.type = 'storno'))
-INSERT INTO report_account_asset_bg_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id)
-    SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, asset.asset_id, acc.parent_id, acc.tax_profile_id
+INSERT INTO report_account_asset_bg_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, state)
+    SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, asset.asset_id, acc.parent_id, acc.tax_profile_id, acc.state
         FROM depreciation asset
         INNER JOIN account_asset AS acc
             ON asset.asset_id = acc.id
         FULL JOIN report_account_asset_bg_detail detail
             ON detail.report_id = %s AND detail.asset_id = asset.asset_id
-        WHERE line_date < %s AND detail.asset_id IS NULL
+        WHERE line_date < %s AND detail.asset_id IS NULL AND acc.active = TRUE AND acc.state != 'draft'
         ORDER BY asset_id, line_date"""
         query_inject_depreciation_params = (
             self.company_id.id, self.id, self.env.uid, self.company_id.id, self.id, self.date_from
         )
         _logger.info("SQL INSERT OLDS AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+        # insert all without desperation
+    #     query_inject_depreciation = \
+    #         """INSERT INTO report_account_asset_bg_detail (report_id, create_uid, create_date, company_id, asset_id, parent_id, profile_id, state)
+    # SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, asset.id, asset.parent_id, asset.profile_id, asset.state
+    #     FROM account_asset asset
+    #     WHERE asset.active = TRUE AND asset.state != 'draft' AND asset.fiscal_method_percentage = 0
+    #     ORDER BY id"""
+    #     query_inject_depreciation_params = (
+    #         self.id, self.env.uid, self.company_id.id,
+    #     )
+    #     # _logger.info("SQL INSERT WITHOUT AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+    #     self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
     def _inject_depreciation_bg_group(self):
         date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -451,7 +480,7 @@ UPDATE report_account_asset_bg_group grp
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
-    WHERE grp.report_id = %%s AND grp.asset_id = acc.parent_id
+    WHERE grp.report_id = %%s AND grp.asset_id = acc.parent_id AND acc.active = TRUE AND acc.state != 'draft'
     GROUP BY acc.parent_id
     ORDER BY acc.parent_id);""" % (
                 ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
@@ -481,6 +510,7 @@ SELECT %%s AS report_id, %%s AS create_uid, NOW() AS create_date, %%s AS company
     FROM depreciation asset
     INNER JOIN account_asset AS acc
         ON asset.asset_id = acc.id
+    WHERE acc.active = TRUE AND acc.state != 'draft'
     GROUP BY acc.tax_profile_id
     ORDER BY acc.tax_profile_id;""" % (
                 ", ".join(["'%s'" % x.strftime('%Y-%m-%d')[:10] for x in date_range]),
@@ -636,6 +666,14 @@ class ReportAccountAssetDetail(models.TransientModel):
         comodel_name='account.asset.profile',
         string='Asset Profile',
     )
+    state = fields.Selection([
+        ('old', _('Before begin date')),
+        ('draft', _('Draft')),
+        ('sell', _('Wait for selling')),
+        ('open', _('Running')),
+        ('close', _('Close')),
+        ('removed', _('Removed')),
+    ], 'State')
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     method_number = fields.Integer(related="asset_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
@@ -694,6 +732,15 @@ class ReportAccountAssetGroup(models.TransientModel):
         compute='_compute_account_asset_group',
         string='Depreciation report'
     )
+    state = fields.Selection([
+        ('old', _('Before begin date')),
+        ('draft', _('Draft')),
+        ('sell', _('Wait for selling')),
+        ('open', _('Running')),
+        ('close', _('Close')),
+        ('removed', _('Removed')),
+        ('group', _('Groups')),
+    ], 'State', default='group')
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     method_number = fields.Integer(related="asset_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
@@ -750,6 +797,15 @@ class ReportAccountAssetProfile(models.TransientModel):
         comodel_name='account.asset.profile',
         string='Asset Profile',
     )
+    state = fields.Selection([
+        ('old', _('Before begin date')),
+        ('draft', _('Draft')),
+        ('sell', _('Wait for selling')),
+        ('open', _('Running')),
+        ('close', _('Close')),
+        ('removed', _('Removed')),
+        ('profile', _('Profile')),
+    ], 'State', default='profile')
     date_start = fields.Date('Commissioning', compute="_compute_date_start")
     method_number = fields.Integer(related="profile_id.method_number")
     depreciation_base = fields.Float(digits=(16, 2))
@@ -833,6 +889,15 @@ class ReportAccountAssetBG(models.TransientModel):
         compute='_compute_account_asset_detail',
         store=True,
     )
+    state = fields.Selection([
+        ('old', _('Before begin date')),
+        ('draft', _('Draft')),
+        ('sell', _('Wait for selling')),
+        ('open', _('Running')),
+        ('close', _('Close')),
+        ('removed', _('Removed')),
+        ('asset', _('BG Depreciation')),
+    ], 'State', default='asset')
     date_start = fields.Date('Commissioning', related='asset_id.date_start')
     fiscal_method_percentage = fields.Float(related="asset_id.fiscal_method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
@@ -895,6 +960,15 @@ class ReportAccountAssetBGGroup(models.TransientModel):
         compute='_compute_account_asset_bg_group',
         string='Depreciation report'
     )
+    state = fields.Selection([
+        ('old', _('Before begin date')),
+        ('draft', _('Draft')),
+        ('sell', _('Wait for selling')),
+        ('open', _('Running')),
+        ('close', _('Close')),
+        ('removed', _('Removed')),
+        ('profile', _('Profile')),
+    ], 'State', default='profile')
     fiscal_method_percentage = fields.Float(related="asset_id.fiscal_method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))
     fy_depreciation_base = fields.Float(digits=(16, 2))
@@ -950,6 +1024,15 @@ class ReportAccountAssetBGProfile(models.TransientModel):
         comodel_name='account.bg.asset.profile',
         string='Asset Profile',
     )
+    state = fields.Selection([
+        ('old', _('Before begin date')),
+        ('draft', _('Draft')),
+        ('sell', _('Wait for selling')),
+        ('open', _('Running')),
+        ('close', _('Close')),
+        ('removed', _('Removed')),
+        ('profile', _('Profile')),
+    ], 'State', default='profile')
     date_start = fields.Date('Commissioning', compute="_compute_date_start")
     method_number = fields.Float(related="profile_id.method_percentage")
     depreciation_base = fields.Float(digits=(16, 2))

@@ -34,10 +34,13 @@ class AssetReportXslx(models.AbstractModel):
         index += 1
 
         res.update({
-            index: {'header': _('Depreciated Value on End of year'), 'field': 'depreciation_end', 'type': 'amount',
+            index: {'header': _('Depreciated Value on Period'), 'field': 'depreciation_period', 'type': 'amount',
                     'width': 16},
-            index+1: {'header': _('Depreciated Value on Period'), 'field': 'depreciation_period', 'type': 'amount',
-                      'width': 16},
+            index + 1: {'header': _('Depreciated Value on End of year'), 'field': 'depreciation_end', 'type': 'amount',
+                        'width': 16},
+            index + 2: {'header': _('Residual Value on End of year'), 'field': 'residual', 'type': 'amount',
+                        'width': 16},
+
         })
         # _logger.info("RES %s" % res)
         return res

@@ -125,7 +125,7 @@ class ReportAccountAsset(models.TransientModel):
         context = dict(self.env.context)
         report = self.browse(context.get('active_id'))
         if report:
-            rcontext['o'] = report
+            rcontext['o'] = report.sudo()
             result['html'] = self.env.ref('account_financial_report.report_account_asset_report').render(rcontext)
         return result
 
@@ -251,7 +251,7 @@ class ReportAccountAsset(models.TransientModel):
     (report_id, create_uid, create_date, company_id, asset_id)
     (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
     FROM account_asset acc
-    WHERE acc.type = 'view' AND acc.active = TRUE AND acc.state != 'draft')"""
+    WHERE acc.type = 'view' AND acc.active = TRUE)"""
         query_inject_depreciation_params = (
             self.id, self.env.uid, self.company_id.id,
         )
@@ -269,7 +269,7 @@ class ReportAccountAsset(models.TransientModel):
 (report_id, create_uid, create_date, company_id, asset_id)
 (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
     FROM account_asset acc
-    WHERE acc.type = 'view' AND acc.active = TRUE AND acc.state != 'draft')"""
+    WHERE acc.type = 'view' AND acc.active = TRUE)"""
         query_inject_depreciation_params = (
             self.id, self.env.uid, self.company_id.id,
         )

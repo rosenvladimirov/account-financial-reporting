@@ -4,6 +4,7 @@
 from odoo import api, fields, models, _
 
 import logging
+
 _logger = logging.getLogger(__name__)
 
 
@@ -42,7 +43,8 @@ class VATReport(models.TransientModel):
                                        string='Group By')
     tax_detail = fields.Boolean('Tax Detail')
     pdf_detail = fields.Boolean('Without PDF-Views', default=True)
-    parent_id = fields.Many2one('account.account.tag', string='Parent Tag', ondelete='restrict', domain="[('parent_id', '=', False)]")
+    parent_id = fields.Many2one('account.account.tag', string='Parent Tag', ondelete='restrict',
+                                domain="[('parent_id', '=', False)]")
     # Separate
     receivable_vat_only = fields.Boolean()
     payable_vat_only = fields.Boolean()
@@ -114,7 +116,7 @@ class VATReportTaxTags(models.TransientModel):
     debit = fields.Float(digits=(16, 2))
     credit = fields.Float(digits=(16, 2))
     base = fields.Float(digits=(16, 2))
-    #vat = fields.Char(string='TIN', help="Tax Identification Number. "
+    # vat = fields.Char(string='TIN', help="Tax Identification Number. "
     #                                     "Fill it if the company is subjected to taxes. "
     #                                     "Used by the some of the legal statements.")
     # Data fields, used to browse report detail data
@@ -268,7 +270,7 @@ class VATReportAccountTaxTags(models.TransientModel):
     base = fields.Float(digits=(16, 2))
     bal = fields.Float(digits=(16, 2))
 
-    #vat = fields.Char(string='TIN', help="Tax Identification Number. "
+    # vat = fields.Char(string='TIN', help="Tax Identification Number. "
     #                                     "Fill it if the company is subjected to taxes. "
     #                                     "Used by the some of the legal statements.")
     # Data fields, used to browse report detail data
@@ -308,28 +310,28 @@ class VATReportCompute(models.TransientModel):
         rcontext = context.get('rcontext') and context['rcontext'] or {}
         report = self.browse(context.get('active_id'))
         result = {}
-        #_logger.info("REPORT %s:%s" % (context, report))
+        # _logger.info("REPORT %s:%s" % (context, report))
         if report:
             rcontext['o'] = report
             if context.get('based_on') and context['based_on'] == 'vattaxtags':
                 result['html'] = self.env.ref(
                     'account_financial_report.report_vat_report_vies_vies').render(
-                        rcontext)
+                    rcontext)
             elif context.get('based_on') and context['based_on'] == 'tax':
                 result['html'] = self.env.ref(
                     'account_financial_report.report_vat_report_base_tax_tax').render(
-                        rcontext)
+                    rcontext)
             else:
                 result['html'] = self.env.ref(
                     'account_financial_report.report_vat_report').render(
-                        rcontext)
+                    rcontext)
         return result
 
     @api.model
     def get_html(self, given_context=None):
         if self._context.get('based_on') and not given_context.get('based_on'):
             given_context['based_on'] = self._context['based_on']
-        #_logger.info("CONTEXT %s:%s" % (self._context, given_context))
+        # _logger.info("CONTEXT %s:%s" % (self._context, given_context))
         if given_context:
             return self.with_context(given_context)._get_html()
         else:
@@ -349,7 +351,7 @@ class VATReportCompute(models.TransientModel):
             self._inject_tax_taxgroups_values()
         elif self.based_on == 'vattaxtags' or self._context.get('on_vattaxtags'):
             self._inject_taxtags_vat_values()
-            #self._inject_taxtags_values()
+            # self._inject_taxtags_values()
             self._inject_tax_taxtags_vat_values()
             self._inject_taxtags_account_values()
         elif self.based_on == 'tax' or self._context.get('on_tax'):
@@ -373,9 +375,11 @@ class VATReportCompute(models.TransientModel):
             other_filters = ""
 
         if tag_ids and other_filters:
-            other_filters += " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (tuple(tag_ids), )
+            other_filters += " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (
+            tuple(tag_ids),)
         elif tag_ids and not other_filters:
-            other_filters = " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (tuple(tag_ids), )
+            other_filters = " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (
+            tuple(tag_ids),)
 
         if user_type_ids and other_filters:
             other_filters += "AND acc.user_type_id in %s " % (tuple(user_type_ids),)
@@ -384,7 +388,7 @@ class VATReportCompute(models.TransientModel):
 
         if self.group_by_period == "ym":
             periods_include = "EXTRACT(YEAR FROM move.date::timestamp) AS year, EXTRACT(MONTH FROM move.date::timestamp) AS month,"
-            periods =  "GROUP BY tag.id, year, month"
+            periods = "GROUP BY tag.id, year, month"
             save = "year, month,"
             include = "year, month,"
         elif self.group_by_period == "yq":
@@ -402,7 +406,9 @@ class VATReportCompute(models.TransientModel):
             periods = "GROUP BY tag.id"
             save = ""
             include = ""
-
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
+        # movetax.tax_sign
         query_inject_taxtags = """
 WITH
     taxtags AS
@@ -410,11 +416,23 @@ WITH
                 tag.pdf_field_net, tag.pdf_field_tax, tag.csv_field, tag.xml_tag, tag.type_taxes,
                 tag.id,
 """ + periods_include + """
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                    WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                    WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                    WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                    WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                    ELSE movetax.tax_base_amount*movetax.tax_sign
+                    END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax,
                 coalesce(sum(movetax.debit), 0.00) AS debit,
                 coalesce(sum(movetax.credit), 0.00) AS credit,
-                coalesce(sum(movetax.tax_base*movetax.tax_sign), 0.00) AS base
+                coalesce(sum(CASE
+                    WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                    WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                    WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                    WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                    ELSE movetax.tax_base*movetax.tax_sign
+                END), 0.00) AS base
             FROM
                 account_account_tag AS tag
                 INNER JOIN account_tax_account_tag AS taxtag
@@ -472,7 +490,7 @@ FROM
     taxtags tag
 """
 
-        query_inject_taxtags_params = (self.company_id.id, self.date_from,
+        query_inject_taxtags_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.company_id.id, self.date_from,
                                        self.date_to, self.id, self.env.uid)
         _logger.info("SQL %s" % (query_inject_taxtags % query_inject_taxtags_params))
         self.env.cr.execute(query_inject_taxtags, query_inject_taxtags_params)
@@ -481,7 +499,7 @@ FROM
         """Inject report values for report_vat_report_taxtags."""
         if self.group_by_period == "ym":
             periods_include = "EXTRACT(YEAR FROM move.date::timestamp) AS year, EXTRACT(MONTH FROM move.date::timestamp) AS month,"
-            periods =  "GROUP BY taxgroup.id, year, month"
+            periods = "GROUP BY taxgroup.id, year, month"
             save = "year, month,"
             include = "year, month,"
         elif self.group_by_period == "yq":
@@ -499,15 +517,29 @@ FROM
             periods = "GROUP BY taxgroup.id"
             save = ""
             include = ""
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
         query_inject_taxgroups = """
 WITH
     taxgroups AS
         (SELECT coalesce(taxgroup.sequence, 0) AS code, taxgroup.name,
                 taxgroup.id,
 """ + periods_include + """
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                ELSE movetax.tax_base_amount*movetax.tax_sign
+                END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax,
-                coalesce(sum(movetax.tax_base*movetax.tax_sign), 0.00) AS base
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                ELSE movetax.tax_base*movetax.tax_sign
+                END), 0.00) AS base
             FROM
                 account_tax_group AS taxgroup
                 INNER JOIN account_tax AS tax
@@ -516,6 +548,8 @@ WITH
                     ON movetax.tax_line_id = tax.id
                 INNER JOIN account_move AS move
                     ON move.id = movetax.move_id
+                INNER JOIN account_account AS acc
+                    ON movetax.account_id = acc.id
             WHERE taxgroup.id is not null AND movetax.tax_exigible
                 AND move.company_id = %s AND move.date >= %s
                     AND move.date <= %s AND move.state = 'posted'
@@ -548,7 +582,7 @@ SELECT
 FROM
     taxgroups groups
 """
-        query_inject_taxgroups_params = (self.company_id.id, self.date_from,
+        query_inject_taxgroups_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.company_id.id, self.date_from,
                                          self.date_to, self.id, self.env.uid)
         self.env.cr.execute(query_inject_taxgroups,
                             query_inject_taxgroups_params)
@@ -564,7 +598,7 @@ FROM
 
         if self.group_by_period == "ym":
             periods_include = "EXTRACT(YEAR FROM move.date::timestamp) AS year, EXTRACT(MONTH FROM move.date::timestamp) AS month,"
-            periods =  "GROUP BY tax.type_tax_use, tax.id, year, month"
+            periods = "GROUP BY tax.type_tax_use, tax.id, year, month"
             save = "year, month,"
             include = "year, month,"
         elif self.group_by_period == "yq":
@@ -582,23 +616,38 @@ FROM
             periods = "GROUP BY tax.type_tax_use, tax.id"
             save = ""
             include = ""
-
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
         query_inject_taxtags_vat = """
 WITH
     taxtags AS
         (SELECT tax.name, tax.id AS tax_id, tax.type_tax_use,
 """ + periods_include + """
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                ELSE movetax.tax_base_amount*movetax.tax_sign
+                END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax,
                 coalesce(sum(movetax.debit), 0.00) AS debit,
                 coalesce(sum(movetax.credit), 0.00) AS credit,
-                coalesce(sum(movetax.tax_base*movetax.tax_sign), 0.00) AS base
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                ELSE movetax.tax_base*movetax.tax_sign
+                END), 0.00) AS base
             FROM
                 account_tax AS tax
                 INNER JOIN account_move_line AS movetax
                     ON movetax.tax_line_id = tax.id
                 INNER JOIN account_move AS move
                     ON move.id = movetax.move_id
+                INNER JOIN account_account AS acc
+                    ON movetax.account_id = acc.id
             WHERE movetax.tax_line_id is not null AND movetax.tax_exigible
                 AND move.company_id = %s AND move.date >= %s
                 AND move.date <= %s AND move.state = 'posted'
@@ -633,12 +682,12 @@ SELECT
 FROM
     taxtags tax
 """
-        query_inject_taxtags_vat_params = (self.company_id.id, self.date_from,
-                                       self.date_to, self.id, self.env.uid)
+        query_inject_taxtags_vat_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.company_id.id, self.date_from,
+                                           self.date_to, self.id, self.env.uid)
         _logger.info("SQL %s" % (query_inject_taxtags_vat % query_inject_taxtags_vat_params))
         self.env.cr.execute(query_inject_taxtags_vat, query_inject_taxtags_vat_params)
 
-    def _inject_taxtags_vat_values(self, parent_ids=False,  tag_ids=False):
+    def _inject_taxtags_vat_values(self, parent_ids=False, tag_ids=False):
         """Inject report values for report_vat_report_taxtags_vat."""
         if parent_ids:
             parent_tuple = tuple([x.id for x in parent_ids])
@@ -653,13 +702,15 @@ FROM
             other_filters = ""
 
         if tag_ids and other_filters:
-            other_filters += " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (tuple(tag_ids), )
+            other_filters += " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (
+            tuple(tag_ids),)
         elif tag_ids and not other_filters:
-            other_filters = " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (tuple(tag_ids), )
+            other_filters = " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (
+            tuple(tag_ids),)
 
         if self.group_by_period == "ym":
             periods_include = "EXTRACT(YEAR FROM move.date::timestamp) AS year, EXTRACT(MONTH FROM move.date::timestamp) AS month,"
-            periods =  "GROUP BY tag.id, movetax.partner_id, year, month"
+            periods = "GROUP BY tag.id, movetax.partner_id, year, month"
             save = "year, month,"
             include = "year, month,"
         elif self.group_by_period == "yq":
@@ -677,6 +728,8 @@ FROM
             periods = "GROUP BY tag.id, movetax.partner_id"
             save = ""
             include = ""
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
         query_inject_taxtags_vat = """
 WITH
     taxtags AS
@@ -684,11 +737,23 @@ WITH
                 tag.xml_tag, tag.type_taxes,
                 tag.id, movetax.partner_id,
 """ + periods_include + """
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                ELSE movetax.tax_base_amount*movetax.tax_sign
+                END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax,
                 coalesce(sum(movetax.debit), 0.00) AS debit,
                 coalesce(sum(movetax.credit), 0.00) AS credit,
-                coalesce(sum(movetax.tax_base*movetax.tax_sign), 0.00) AS base
+                coalesce(sum(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                ELSE movetax.tax_base*movetax.tax_sign
+                END), 0.00) AS base
             FROM
                 account_account_tag AS tag
                 INNER JOIN account_tax_account_tag AS taxtag
@@ -699,6 +764,8 @@ WITH
                     ON movetax.tax_line_id = tax.id
                 INNER JOIN account_move AS move
                     ON move.id = movetax.move_id
+                INNER JOIN account_account AS acc
+                    ON movetax.account_id = acc.id
             WHERE tag.id is not null
                 AND movetax.tax_exigible
                 AND move.company_id = %s AND move.date >= %s
@@ -740,7 +807,7 @@ FROM
 WHERE
     tag.partner_id is not null
 """
-        query_inject_taxtags_vat_params = (self.company_id.id, self.date_from,
+        query_inject_taxtags_vat_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.company_id.id, self.date_from,
                                            self.date_to, self.id, self.env.uid)
         self.env.cr.execute(query_inject_taxtags_vat, query_inject_taxtags_vat_params)
         # _logger.info("SQL %s" % (query_inject_taxtags % query_inject_taxtags_params))
@@ -748,6 +815,8 @@ WHERE
     def _inject_tax_taxtags_values(self):
         """ Inject report values for report_vat_report_tax. """
         # pylint: disable=sql-injection
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
         query_inject_tax = """
 WITH
     taxtags_tax AS
@@ -755,9 +824,21 @@ WITH
             SELECT
                 ' ' AS code, tax.name, tag.id AS report_tax_id,
                 tax.id,
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                ELSE movetax.tax_base_amount*movetax.tax_sign
+                END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax,
-                coalesce(sum(movetax.tax_base*movetax.tax_sign), 0.00) AS base
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)
+                ELSE movetax.tax_base*movetax.tax_sign
+                END), 0.00) AS base
             FROM
                 report_vat_report_taxtag AS tag
                 INNER JOIN account_tax_account_tag AS taxtag
@@ -768,6 +849,8 @@ WITH
                     ON movetax.tax_line_id = tax.id
                 INNER JOIN account_move AS move
                     ON move.id = movetax.move_id
+                INNER JOIN account_account AS acc
+                    ON movetax.account_id = acc.id
             WHERE tag.id is not null AND movetax.tax_exigible
                 AND tag.report_id = %s AND move.company_id = %s
                 AND move.date >= %s AND move.date <= %s
@@ -801,7 +884,7 @@ SELECT
 FROM
     taxtags_tax tt
         """
-        query_inject_tax_params = (self.id, self.company_id.id, self.date_from,
+        query_inject_tax_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.id, self.company_id.id, self.date_from,
                                    self.date_to, self.id, self.env.uid)
         _logger.info("SQL %s" % (query_inject_tax % query_inject_tax_params))
         self.env.cr.execute(query_inject_tax, query_inject_tax_params)
@@ -856,6 +939,8 @@ FROM
     def _inject_tax_taxgroups_values(self):
         """ Inject report values for report_vat_report_tax. """
         # pylint: disable=sql-injection
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
         query_inject_tax = """
 WITH
     taxtags_tax AS
@@ -863,7 +948,13 @@ WITH
             SELECT
                 ' ' AS code, tax.name,
                 taxtag.id AS report_tax_id, tax.id,
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                ELSE movetax.tax_base_amount*movetax.tax_sign
+                END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax
             FROM
                 report_vat_report_taxtag AS taxtag
@@ -873,6 +964,8 @@ WITH
                     ON movetax.tax_line_id = tax.id
                 INNER JOIN account_move AS move
                     ON move.id = movetax.move_id
+                INNER JOIN account_account AS acc
+                    ON movetax.account_id = acc.id
             WHERE taxtag.id is not null AND movetax.tax_exigible
                 AND taxtag.report_id = %s AND move.company_id = %s
                 AND move.date >= %s AND move.date <= %s
@@ -904,11 +997,12 @@ SELECT
 FROM
     taxtags_tax tt
         """
-        query_inject_tax_params = (self.id, self.company_id.id, self.date_from,
+        query_inject_tax_params = (receivable, payable, receivable, payable, self.id, self.company_id.id, self.date_from,
                                    self.date_to, self.id, self.env.uid)
         self.env.cr.execute(query_inject_tax, query_inject_tax_params)
 
-    def _inject_taxtags_account_values(self, user_type_ids=False, contra_user_type_ids=False, parent_id=False, tag_ids=False, coef=1.0):
+    def _inject_taxtags_account_values(self, user_type_ids=False, contra_user_type_ids=False, parent_id=False,
+                                       tag_ids=False, coef=1.0):
         """Inject report values for report_vat_report_account_taxtag."""
         if not parent_id:
             parent = self.parent_id and "AND tag.parent_id = %d" % self.parent_id.id or ""
@@ -921,7 +1015,7 @@ FROM
         if user_type_ids and len(user_type_ids) == 1:
             base_filters = "WHERE acc.user_type_id = %s AND" % user_type_ids[0]
         elif user_type_ids and len(user_type_ids) > 1:
-            base_filters = "WHERE acc.user_type_id in %s AND" % (tuple(user_type_ids), )
+            base_filters = "WHERE acc.user_type_id in %s AND" % (tuple(user_type_ids),)
         if self.receivable_vat_only:
             other_filters = " AND tax.type_tax_use = 'sale' "
         elif self.payable_vat_only:
@@ -929,14 +1023,16 @@ FROM
         else:
             other_filters = ""
         if tag_ids and other_filters:
-            other_filters += " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (tuple(tag_ids), )
+            other_filters += " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (
+            tuple(tag_ids),)
         elif tag_ids and not other_filters:
-            other_filters = " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (tuple(tag_ids), )
+            other_filters = " AND coalesce(regexp_replace(tag.code, '[^0-9\\.]+', '', 'g'), ' ') IN %s " % (
+            tuple(tag_ids),)
 
         if contra_user_type_ids and len(contra_user_type_ids) == 1 and other_filters:
             other_filters += " AND acct.user_type_id = %s" % contra_user_type_ids[0]
         elif contra_user_type_ids and len(contra_user_type_ids) > 1 and other_filters:
-            other_filters += " AND acct.user_type_id IN %s" % (tuple(contra_user_type_ids), )
+            other_filters += " AND acct.user_type_id IN %s" % (tuple(contra_user_type_ids),)
         elif contra_user_type_ids and len(contra_user_type_ids) == 1 and not other_filters:
             other_filters = " AND acct.user_type_id = %s" % contra_user_type_ids[0]
         elif contra_user_type_ids and len(contra_user_type_ids) > 1 and not other_filters:
@@ -944,7 +1040,7 @@ FROM
 
         if self.group_by_period == "ym":
             periods_include = "EXTRACT(YEAR FROM move.date::timestamp) AS year, EXTRACT(MONTH FROM move.date::timestamp) AS month,"
-            periods =  "GROUP BY movetax.account_id, year, month"
+            periods = "GROUP BY movetax.account_id, year, month"
             save = "year, month,"
             include = "year, month,"
         elif self.group_by_period == "yq":
@@ -962,23 +1058,37 @@ FROM
             periods = "GROUP BY movetax.account_id"
             save = ""
             include = ""
+        receivable = self.env.ref('account.data_account_type_current_assets')
+        payable = self.env.ref('account.data_account_type_current_liabilities')
         query_inject_taxtags_vat = """
 WITH
     taxtags AS
         (SELECT movetax.account_id,
 """ + periods_include + """
-                coalesce(sum(movetax.tax_base_amount*movetax.tax_sign), 0.00) AS net,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base_amount)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base_amount)
+                ELSE movetax.tax_base_amount*movetax.tax_sign
+                END), 0.00) AS net,
                 coalesce(sum(movetax.balance), 0.00) AS tax,
                 coalesce(sum(movetax.debit), 0.00) AS debit,
                 coalesce(sum(movetax.credit), 0.00) AS credit,
-                coalesce(sum(movetax.tax_base*movetax.tax_sign), 0.00) AS base,
+                coalesce(sum(CASE
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
+                WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
+                ELSE movetax.tax_base*movetax.tax_sign
+                END), 0.00) AS base,
                 coalesce(sum(movetax.debit-movetax.credit), 0.00) AS bal
             FROM account_move_line AS movetax
                     INNER JOIN account_move AS move
                         ON move.id = movetax.move_id
                     INNER JOIN account_account AS acc
                         ON movetax.account_id = acc.id
-                    """ + base_filters  + """ movetax.move_id IN
+                    """ + base_filters + """ movetax.move_id IN
                     (SELECT movetaxf.move_id
                         FROM
                             account_account_tag AS tag
@@ -1024,8 +1134,8 @@ SELECT
 FROM
     taxtags tag
 """
-        query_inject_tax_params = (self.company_id.id, self.date_from,
-                                           self.date_to, self.id, self.env.uid)
+        query_inject_tax_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.company_id.id, self.date_from,
+                                   self.date_to, self.id, self.env.uid)
         # _logger.info("SQL %s" % query_inject_taxtags_vat)
         _logger.info("SQL %s" % (query_inject_taxtags_vat % query_inject_tax_params))
         self.env.cr.execute(query_inject_taxtags_vat, query_inject_tax_params)

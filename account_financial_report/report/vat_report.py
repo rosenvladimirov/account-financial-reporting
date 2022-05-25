@@ -1058,8 +1058,8 @@ FROM
             periods = "GROUP BY movetax.account_id"
             save = ""
             include = ""
-        receivable = self.env.ref('account.data_account_type_current_assets')
-        payable = self.env.ref('account.data_account_type_current_liabilities')
+        receivable = self.env.ref('account.data_account_type_current_assets').id
+        payable = self.env.ref('account.data_account_type_current_liabilities').id
         query_inject_taxtags_vat = """
 WITH
     taxtags AS
@@ -1137,5 +1137,6 @@ FROM
         query_inject_tax_params = (receivable, payable, receivable, payable, receivable, payable, receivable, payable, self.company_id.id, self.date_from,
                                    self.date_to, self.id, self.env.uid)
         # _logger.info("SQL %s" % query_inject_taxtags_vat)
+        _logger.info("PARAMS %s" % (query_inject_tax_params, ))
         _logger.info("SQL %s" % (query_inject_taxtags_vat % query_inject_tax_params))
         self.env.cr.execute(query_inject_taxtags_vat, query_inject_tax_params)

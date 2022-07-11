@@ -747,7 +747,7 @@ WITH
                 coalesce(sum(movetax.balance), 0.00) AS tax,
                 coalesce(sum(movetax.debit), 0.00) AS debit,
                 coalesce(sum(movetax.credit), 0.00) AS credit,
-                coalesce(sum(sum(CASE
+                coalesce(sum(CASE
                 WHEN acc.user_type_id = %s AND movetax.balance < 0 THEN ABS(movetax.tax_base)
                 WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1
                 WHEN acc.user_type_id = %s AND movetax.balance > 0 THEN ABS(movetax.tax_base)*-1

@@ -287,16 +287,7 @@
 
                                         <td style="width: 3%;border-top: none;"/>
                                         <td style="width: 5%;border-top: none;"/>
-                                        <t t-if="rowspan == 0">
-                                            <td style="width: 22%;border-top: none;"/>
-                                        </t>
-                                        <t t-if="o.type_group in ['depreciation', 'none', 'tax']">
-                                            <td style="width: 5%;border-top: none;" t-if="additional.asset_id">
-                                                <t t-esc="additional.asset_id.fiscal_method_percentage"/> %
-                                            </td>
-                                            <td style="width: 5%;border-top: none;" t-else="">
-                                            </td>
-                                        </t>
+                                        <td style="width: 22%;border-top: none;"/>
                                         <td style="width: 5%;border-top: none;"/>
                                         <td style="width: 5%;border-top: none;"/>
                                         <td style="width: 5%;border-top: none;">
@@ -342,10 +333,10 @@
                                 <t t-set="group_mount" t-value="group_mount+depr_group_period[group_index]"/>
                                 <td class="text-right"><span t-esc="depr_group_period[group_index]" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                             </t>
+                            <td class="text-right"><span t-esc="group_mount" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                             <td class="text-right">
                                 <span t-esc="depr_group_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                             </td>
-                            <td class="text-right"><span t-esc="group_mount" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                             <td class="text-right">
                                 <span t-esc="depr_group_residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                             </td>
@@ -394,9 +385,11 @@
             <t t-set="depr_group_residual" t-value="0"/>
             <t t-set="depr_group_period" t-value="o._get_periods(type='sum')"/>
 
+            <t t-set="depr_group_fy_base_compare" t-value="0"/>
             <t t-set="depr_group_base_compare" t-value="0"/>
             <t t-set="depr_group_begin_compare" t-value="0"/>
             <t t-set="depr_group_fy_begin_compare" t-value="0"/>
+            <t t-set="depr_group_begin_fy_compare" t-value="0"/>
             <t t-set="depr_group_end_compare" t-value="0"/>
             <t t-set="depr_group_residual_compare" t-value="0"/>
             <t t-set="depr_group_period_compare" t-value="o._get_periods(type='sum')"/>
@@ -465,6 +458,7 @@
                                 <th class="text-center" name="total" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('total')"/></th>
                                 <th class="text-center" name="end" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('end')"/></th>
                                 <th class="text-center" name="residual" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('residual')"/></th>
+                                <th class="text-center" name="fy_residual" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('fy_residual')"/></th>
                             </tr>
                             <tr>
                                 <th class="text-center"><span>[01]</span></th>
@@ -478,9 +472,11 @@
                                 <th class="text-center" style="vertical-align:top" t-foreach="o._get_periods(type='month')" t-as="line">
                                     [<span t-esc="line"/>]
                                 </th>
-                                <th class="text-center"><span>[09]</span></th>
-                                <th class="text-center"><span>[10]</span></th>
-                                <th class="text-center"><span>[11]</span></th>
+                                <th class="text-center" style="width: 5%;"><span>[09]</span></th>
+                                <th class="text-center" style="width: 5%;"><span>[10]</span></th>
+                                <th class="text-center" style="width: 5%;"><span>[11]</span></th>
+                                <th class="text-center" style="width: 5%;"><span>[12]</span></th>
+                                <th class="text-center" style="width: 5%;"><span>[13]</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -529,13 +525,26 @@
                                     <td style="width: 5%;">
                                         <span class="text-right" t-field="group.residual"/>
                                     </td>
+                                    <td style="width: 5%;">
+                                        <span class="text-right" t-field="group.fy_residual"/>
+                                    </td>
                                 </tr>
                                 <t t-if="o.compare or o.type_report == 'boot'">
                                     <tr class="active" t-foreach="group.depreciation_report" t-as="additional">
-<!--                                        <td style="width: 3%;border-top: none;"/>-->
-<!--                                        <td style="width: 5%;border-top: none;"/>-->
-<!--                                        <td style="width: 20%;border-top: none;"/>-->
-<!--                                        <td style="width: 5%;border-top: none;"/>-->
+                                        <td style="width: 3%;border-top: none;"/>
+                                        <td style="width: 5%;border-top: none;"/>
+                                        <t t-if="rowspan == 0">
+                                            <td style="width: 22%;border-top: none;"/>
+                                        </t>
+                                        <t t-if="o.type_group in ['depreciation', 'none', 'tax']">
+                                            <td style="width: 5%;border-top: none;" t-if="additional.asset_id">
+                                                <t t-esc="additional.asset_id.fiscal_method_percentage"/> %
+                                            </td>
+                                            <td style="width: 5%;border-top: none;" t-else="">
+                                            </td>
+                                        </t>
+                                        <td style="width: 5%;border-top: none;"/>
+                                        <td style="width: 5%;border-top: none;"/>
                                         <td colspan="5" style="width: 5%;border-top: none;">
                                             <span class="text-right" t-field="additional.fy_depreciation_base"/>
                                         </td>
@@ -557,6 +566,9 @@
                                         </td>
                                         <td style="width: 5%;border-top: none;">
                                             <span class="text-right" t-field="additional.residual"/>
+                                        </td>
+                                        <td style="width: 5%;border-top: none;">
+                                            <span class="text-right" t-field="additional.fy_residual"/>
                                         </td>
                                     </tr>
                                 </t>
@@ -618,9 +630,13 @@
                                         <td style="width: 5%;">
                                             <span class="text-right" t-field="line.residual"/>
                                         </td>
+                                        <td style="width: 5%;">
+                                            <span class="text-right" t-field="line.fy_residual"/>
+                                        </td>
                                     </tr>
                                     <t t-if="o.compare or o.type_report == 'boot'">
                                         <tr class="active" t-foreach="line.depreciation_report" t-as="additional">
+                                            <t t-set="depr_group_fy_base_compare" t-value="depr_group_fy_base_compare+additional.fy_depreciation_base"/>
                                             <t t-set="depr_group_base_compare" t-value="depr_group_base_compare+additional.depreciation_base"/>
                                             <t t-set="depr_group_begin_compare" t-value="depr_group_begin_compare+additional.depreciation_begin"/>
                                             <t t-set="depr_group_begin_fy_compare" t-value="depr_group_begin_fy_compare+additional.fy_depreciation_base"/>
@@ -654,6 +670,9 @@
                                             <td style="width: 5%;border-top: none;">
                                                 <span class="text-right" t-field="additional.residual"/>
                                             </td>
+                                            <td style="width: 5%;border-top: none;">
+                                                <span class="text-right" t-field="additional.fy_residual"/>
+                                            </td>
                                         </tr>
                                     </t>
                                 </t>
@@ -668,7 +687,7 @@
                                 <td style="border-top: none;" colspan="5">
                                     <span t-esc="o.get_names('total1')"/> <span t-esc="mounth_name"/>
                                 </td>
-<!--                                <td style="border-top: none;"/>-->
+                                <td style="border-top: none;"/>
                                 <td style="border-top: none;" class="text-right"><span t-esc="depr_group_fy_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                                 <td style="border-top: none;"/>
                                 <td style="border-top: none;" class="text-right"><span t-esc="depr_group_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
@@ -678,10 +697,10 @@
                                     <td style="border-top: none;" class="text-right"><span t-esc="depr_group_period[group_index]" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                                 </t>
                                 <td style="border-top: none;" class="text-right">
-                                    <span class="text-right" t-esc="depr_group_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <span t-esc="group_mount" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td style="border-top: none;" class="text-right">
-                                    <span t-esc="group_mount" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <span class="text-right" t-esc="depr_group_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td style="border-top: none;" class="text-right">
                                     <span class="text-right" t-esc="depr_group_residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -693,7 +712,7 @@
                                 <td colspan="5" style="border-top: none;">
                                     <span t-esc="o.get_names('total1')"/> <span t-esc="mounth_name"/>
                                 </td>
-<!--                                <td style="border-top: none;"/>-->
+                                <td style="border-top: none;"/>
                                 <td style="border-top: none;" class="text-right"><span t-esc="depr_group_fy_base_compare" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                                 <td style="border-top: none;"/>
                                 <td style="border-top: none;" class="text-right"><span t-esc="depr_group_base_compare" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
@@ -702,7 +721,7 @@
                                     <t t-set="group_mount_compare" t-value="group_mount_compare+depr_group_period_compare[group_index]"/>
                                     <td style="border-top: none;" class="text-right"><span t-esc="depr_group_period_compare[group_index]" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/></td>
                                 </t>
-                                <td class="text-right">
+                                <td class="text-right" style="border-top: none;">
                                     <span t-esc="group_mount_compare" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td class="text-right" style="border-top: none;">

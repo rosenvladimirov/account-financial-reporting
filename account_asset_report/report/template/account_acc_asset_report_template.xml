@@ -2,6 +2,9 @@
 <odoo>
     <template id="account_financial_report.report_account_acc_asset_base">
         <t t-set="style" t-value="'cursor: pointer;'"/>
+        <t t-set="group_account_index" t-value="0"/>
+        <t t-set="group_account" t-value="0"/>
+        <t t-set="group_asset" t-value="0"/>
         <div class="row">
             <div class="col-md-4 col-md-offset-4" style="text-align:center">
                 <span t-esc="name_report"/>
@@ -15,75 +18,129 @@
                 <table class="table table-condensed" style="background-color: white;">
                     <thead>
                         <tr>
-                            <th class="text-center" style="vertical-align:top; width: 3%;"><span>Nr</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 22%;"><span>Description</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 25%;"><span>Account</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Debit</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Credit</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Balance</span></th>
-                            <th class="text-center" style="vertical-align:top; width: 5%;"><span>Amount Currency</span></th>
+                            <th class="text-center" style="vertical-align:top; width: 3%;"><span t-esc="o.get_names('counter')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 22%;"><span t-esc="o.get_names('description')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('enter')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('base')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('base_fy')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('begin')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('total')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('end')"/></th>
+                            <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('residual')"/></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <t t-foreach="o.asset_group_ids" t-as="group">
+                        <t t-foreach="o.asset_account_ids.sorted(lambda r: '%s' % r.category_account_id.code and r.category_account_id.code or '')" t-as="account_group">
                             <tr class="active">
                                 <td style="width: 5%;">
-                                    <span t-esc="group_index+1"/>
+                                    <span t-esc="account_group_index+1"/>
                                 </td>
-                                <td style="width: 20%;" t-if="group.asset_id">
-                                    <a t-att-data-active-id="group.asset_id.id"
-                                       t-att-data-res-model="'account.asset'"
+                                <td style="width: 22%;">
+                                    <a t-att-data-active-id="account_group.category_account_id.id"
+                                       t-att-data-res-model="'account.account'"
                                        class="o_account_financial_reports_web_action"
                                        t-att-style="style">
-                                        <t t-raw="group.asset_id.name"/></a>
+                                        <t t-raw="account_group.category_account_id.display_name"/></a>
                                 </td>
                                 <td/>
                                 <td class="text-right" style="width: 5%;">
-                                    <span t-field="group.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <span t-field="account_group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td class="text-right" style="width: 5%;">
-                                    <span t-field="group.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <span t-field="account_group.fy_depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td class="text-right" style="width: 5%;">
-                                    <span t-field="group.balance" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <span t-field="account_group.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                                 <td class="text-right" style="width: 5%;">
-                                    <span t-field="group.amount_currency" t-options='{"widget": "monetary", "display_currency": group.currency_id}'/>
+                                    <span t-field="account_group.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                </td>
+                                <td class="text-right" style="width: 5%;">
+                                    <span t-field="account_group.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                </td>
+                                <td class="text-right" style="width: 5%;">
+                                    <span t-field="account_group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                             </tr>
-                            <t t-foreach="group.child_ids" t-as="detail">
-                                <tr>
+                            <t t-foreach="account_group.group_child_ids.sorted(lambda r: '%s' % r.category_account_id.code and r.category_account_id.code or '').filtered(lambda r: o.threshold and not r.threshold or True)" t-as="group">
+                                <tr t-if="group.asset_id and group_asset != group.asset_id.id">
+                                    <t t-set="group_asset" t-value="group.asset_id.id"/>
                                     <td style="width: 5%;">
-                                        <span t-esc="group_index+1"/>.<span t-esc="detail_index+1"/>
+                                        <span t-esc="'%s.%s' % (account_group_index+1, group_index+1)"/>
                                     </td>
-                                    <td/>
-    <!--                                <td style="width: 20%;" t-if="detail.asset_id">-->
-    <!--                                    <a t-att-data-active-id="detail.asset_id.id"-->
-    <!--                                       t-att-data-res-model="'account.asset'"-->
-    <!--                                       class="o_account_financial_reports_web_action"-->
-    <!--                                       t-att-style="style">-->
-    <!--                                        <t t-raw="detail.asset_id.name"/></a>-->
-    <!--                                </td>-->
-                                    <td style="width: 20%;" t-if="detail.account_id">
-                                        <a t-att-data-active-id="detail.account_id.id"
-                                           t-att-data-res-model="'account.account'"
+                                    <td style="width: 22%;" t-if="group.asset_id">
+                                        <a t-att-data-active-id="group.asset_id.id"
+                                           t-att-data-res-model="'account.asset'"
                                            class="o_account_financial_reports_web_action"
                                            t-att-style="style">
-                                            <t t-raw="'[%s] %s' % (detail.account_id.code, detail.account_id.name)"/></a>
+                                            <t t-raw="group.asset_id.name"/></a>
+                                    </td>
+                                    <td class="text-left" style="width: 5%;">
+                                        <span t-esc="group.asset_id.date_start"/>
+                                        <br/>
+                                        <span t-esc="group.asset_id.date_buy"/>
                                     </td>
                                     <td class="text-right" style="width: 5%;">
-                                        <span t-field="detail.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        <span t-field="group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                     <td class="text-right" style="width: 5%;">
-                                        <span t-field="detail.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        <span t-field="group.fy_depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                     <td class="text-right" style="width: 5%;">
-                                        <span t-field="detail.balance" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        <span t-field="group.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                     <td class="text-right" style="width: 5%;">
-                                        <span t-field="detail.amount_currency" t-options='{"widget": "monetary", "display_currency": detail.currency_id}'/>
+                                        <span t-field="group.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td class="text-right" style="width: 5%;">
+                                        <span t-field="group.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+                                    <td class="text-right" style="width: 5%;">
+                                        <span t-field="group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                 </tr>
+                                <t t-if="o.clear_movement">
+                                    <t t-foreach="group.child_ids" t-as="detail">
+                                        <tr>
+                                            <td style="width: 5%; border-top: none;"/>
+                                            <td style="width: 22%; border-top: none;"/>
+                                            <td style="width: 22%; border-top: none;" class="text-left" colspan="3" t-if="detail.account_id">
+                                                <a t-att-data-active-id="detail.account_id.id"
+                                                   t-att-data-res-model="'account.account'"
+                                                   class="o_account_financial_reports_web_action"
+                                                   t-att-style="style">
+                                                    <t t-raw="'[%s] %s' % (detail.account_id.code, detail.account_id.name)"/></a>
+                                            </td>
+                                            <td class="text-right" style="width: 5%; border-top: none;">
+                                                <span t-field="detail.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%; border-top: none;">
+                                                <span t-field="detail.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%; border-top: none;">
+                                                <span t-field="detail.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%; border-top: none;">
+                                                <span t-field="detail.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr>
+                                        <td colspan="5" style="border-top: none;"/>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="group.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="group.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="group.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="group.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </t>
                             </t>
                         </t>
                     </tbody>
@@ -94,6 +151,10 @@
     <template id="account_financial_report.report_account_acc_asset_asset_qweb">
         <t t-call="l10n_bg_extend.external_layout_bulgaria_ls_clear">
             <div class="page" size="A4_landscape">
+                <t t-set="style" t-value="'cursor: pointer;'"/>
+                <t t-set="group_account_index" t-value="0"/>
+                <t t-set="group_account" t-value="0"/>
+                <t t-set="group_asset" t-value="0"/>
                 <div class="row">
                     <div class="o_bulgaria_name">
                         <div class="col-xs-8">
@@ -110,40 +171,127 @@
                         <table class="table table-condensed" style="background-color: white;">
                             <thead>
                                 <tr>
-                                    <th class="text-center" style="vertical-align:top; width: 3%;"><span>Nr</span></th>
-                                    <th class="text-center" style="vertical-align:top; width: 22%;"><span>Description</span></th>
-                                    <th class="text-center" style="vertical-align:top; width: 25%;"><span>Account</span></th>
-                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span>Debit</span></th>
-                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span>Credit</span></th>
-                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span>Balance</span></th>
-                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span>Amount Currency</span></th>
+                                    <th class="text-center" style="vertical-align:top; width: 3%;"><span t-esc="o.get_names('counter')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 22%;"><span t-esc="o.get_names('description')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 25%;"><span t-esc="o.get_names('base')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 25%;"><span t-esc="o.get_names('base_fy')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('begin')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('total')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('end')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('residual')"/></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="o.asset_detail_ids" t-as="detail">
-                                    <tr>
-                                        <td style="width: 3%;">
-                                            <span t-esc="detail_index+1"/>
+                                <t t-foreach="o.asset_account_ids.sorted(lambda r: '%s' % r.category_account_id.code and r.category_account_id.code or '')" t-as="account_group">
+                                    <tr class="active">
+                                        <td style="width: 5%;">
+                                            <span t-esc="account_group_index+1"/>
                                         </td>
-                                        <td style="width: 22%;" >
-                                           <span t-field="detail.asset_id"/>
-                                        </td>
-                                        <td style="width: 25%;">
-                                            [<span t-esc="detail.account_id.code"/>]<span t-field="detail.account_id"/>
-                                        </td>
-                                        <td class="text-right" style="width: 5%;">
-                                            <span t-field="detail.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        <td>
+                                            <a t-att-data-active-id="account_group.category_account_id.id"
+                                               t-att-data-res-model="'account.account'"
+                                               class="o_account_financial_reports_web_action"
+                                               t-att-style="style">
+                                                <t t-raw="account_group.category_account_id.display_name"/></a>
                                         </td>
                                         <td class="text-right" style="width: 5%;">
-                                            <span t-field="detail.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            <span t-field="account_group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                         <td class="text-right" style="width: 5%;">
-                                            <span t-field="detail.balance" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            <span t-field="account_group.fy_depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                         <td class="text-right" style="width: 5%;">
-                                            <span t-field="detail.amount_currency" t-options='{"widget": "monetary", "display_currency": detail.currency_id}'/>
+                                            <span t-field="account_group.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="account_group.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="account_group.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                        </td>
+                                        <td class="text-right" style="width: 5%;">
+                                            <span t-field="account_group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                     </tr>
+                                    <t t-foreach="account_group.group_child_ids.sorted(lambda r: '%s' % r.category_account_id.code and r.category_account_id.code or '').filtered(lambda r: o.threshold and not r.threshold or True)" t-as="group">
+                                        <tr t-if="group.asset_id and group_asset != group.asset_id.id">
+                                            <t t-set="group_asset" t-value="group.asset_id.id"/>
+                                            <td style="width: 5%;">
+                                                <span t-esc="'%s.%s' % (account_group_index+1, group_index+1)"/>
+                                            </td>
+                                            <td style="width: 20%;" t-if="group.asset_id">
+                                                <a t-att-data-active-id="group.asset_id.id"
+                                                   t-att-data-res-model="'account.asset'"
+                                                   class="o_account_financial_reports_web_action"
+                                                   t-att-style="style">
+                                                    <t t-raw="group.asset_id.name"/></a>
+                                            </td>
+                                            <td class="text-right" style="width: 5%;">
+                                                <span t-field="group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%;">
+                                                <span t-field="group.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%;">
+                                                <span t-field="group.depreciation_period" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%;">
+                                                <span t-field="group.depreciation_end" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%;">
+                                                <span t-field="group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+            <!--                                <td/>-->
+                                        </tr>
+                                        <t t-if="o.clear_movement">
+                                            <tr>
+                                                <td style="width: 5%;"/>
+                                                <td/>
+                                                <td/>
+                                                <td/>
+                                                <td class="text-right" style="width: 5%;">
+                                                    <span t-field="group.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                </td>
+                                                <td class="text-right" style="width: 5%;">
+                                                    <span t-field="group.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                </td>
+                                                <td class="text-right" style="width: 5%;">
+                                                    <span t-field="group.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                </td>
+                                                <td class="text-right" style="width: 5%;">
+                                                    <span t-field="group.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                </td>
+                                            </tr>
+                                            <t t-foreach="group.child_ids" t-as="detail">
+                                                <tr>
+                                                    <td style="width: 5%;">
+                                                        <span t-esc="'%s.%s.%s' % (account_group_index+1, group_index+1, detail_index+1)"/>
+                                                    </td>
+                                                    <td/>
+                                                    <td/>
+                                                    <td style="width: 20%;" t-if="detail.account_id">
+                                                        <a t-att-data-active-id="detail.account_id.id"
+                                                           t-att-data-res-model="'account.account'"
+                                                           class="o_account_financial_reports_web_action"
+                                                           t-att-style="style">
+                                                            <t t-raw="'[%s] %s' % (detail.account_id.code, detail.account_id.name)"/></a>
+                                                    </td>
+                                                    <td class="text-right" style="width: 5%;">
+                                                        <span t-field="detail.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td class="text-right" style="width: 5%;">
+                                                        <span t-field="detail.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td class="text-right" style="width: 5%;">
+                                                        <span t-field="detail.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                    <td class="text-right" style="width: 5%;">
+                                                        <span t-field="detail.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </t>
                                 </t>
                             </tbody>
                         </table>

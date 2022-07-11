@@ -69,6 +69,9 @@ class AccountAssetReportWizard(models.TransientModel):
         string='Include fully depreciated ones',
         default=True,
     )
+    clear_movement = fields.Boolean(
+        string='Without account move'
+    )
     group_periods = fields.Boolean(
         string='Group periods',
     )
@@ -179,6 +182,7 @@ class AccountAssetReportWizard(models.TransientModel):
             'compare': self.compare,
             'threshold': self.threshold,
             'include_old': self.include_old,
+            'clear_movement': self.clear_movement,
             'base_type': self.base_type,
             'group_periods': self.group_periods,
         }
@@ -194,6 +198,7 @@ class AccountAssetReportWizard(models.TransientModel):
             'date_to': self.date_to,
             'threshold': self.threshold,
             'include_old': self.include_old,
+            'clear_movement': self.clear_movement,
             'base_type': self.base_type,
             'group_periods': self.group_periods,
         }

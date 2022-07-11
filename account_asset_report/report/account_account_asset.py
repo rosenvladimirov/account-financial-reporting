@@ -36,12 +36,19 @@ class ReportAccountAccAsset(models.TransientModel):
     include_old = fields.Boolean(
         string='Include fully depreciated ones',
     )
+    clear_movement = fields.Boolean(
+        string='With account move'
+    )
     asset_detail_ids = fields.One2many(
         comodel_name='report_account_acc_asset_detail',
         inverse_name='report_id'
     )
     asset_group_ids = fields.One2many(
         comodel_name='report_account_acc_asset_group',
+        inverse_name='report_id'
+    )
+    asset_account_ids = fields.One2many(
+        comodel_name='report_account_acc_asset_account',
         inverse_name='report_id'
     )
 
@@ -64,14 +71,14 @@ class ReportAccountAccAsset(models.TransientModel):
         self.ensure_one()
         context = dict(self.env.context)
         action = False
-        asset_report_model = self.env['report_account_acc_asset'].browse(context.get('active_id'))
+        asset_report_model = self
         if report_type == 'qweb-pdf':
             action = self._get_default_qweb(report_sub_type)
         elif report_type == 'xlsx':
             action = self._get_default_xlsx()
 
         if action:
-            return action.sudo().with_context(context, active_model=asset_report_model).report_action(asset_report_model)
+            return action.sudo().with_context(context, active_model=asset_report_model).report_action(asset_report_model.ids)
         return super(ReportAccountAccAsset, self).sudo().print_report(report_type=report_type, report_sub_type=report_sub_type)
 
     def _get_html(self):
@@ -80,7 +87,7 @@ class ReportAccountAccAsset(models.TransientModel):
         context = dict(self.env.context)
         report = self.browse(context.get('active_id'))
         if report:
-            rcontext['o'] = report
+            rcontext['o'] = report.sudo()
             result['html'] = self.env.ref('account_financial_report.report_account_acc_asset_report').render(rcontext)
         return result
 
@@ -99,23 +106,47 @@ class ReportAccountAccAsset(models.TransientModel):
         if name == 'counter':
             return _('Nr')
         elif name == 'description':
-            return _('Description')
+            return _('Group Account/Description')
         elif name == 'periods':
             return _('Periods/Percentage')
+        elif name == 'move_separator':
+            return _('Account moves')
+        elif name == 'enter':
+            return _('Date Start/Buy')
         elif name == 'commissioning':
             return _('Commissioning')
+        elif name == 'base_fy':
+            if self.clear_movement:
+                return _('Account/Depreciation base in Fiscal year')
+            else:
+                return _('Depreciation base in Fiscal year')
         elif name == 'base':
-            return _('Depreciation Base')
+            if self.clear_movement:
+                return _('Account/Depreciation base')
+            else:
+                return _('Depreciation base')
         elif name == 'begin':
-            return _('Depreciated Value on Begin of year')
+            if self.clear_movement:
+                return _('Initial Debit/Depreciation begin of year')
+            else:
+                return _('Depreciation begin of year')
         elif name == 'mounth':
             return _('Amount per month for')
         elif name == 'total':
-            return _('Depreciated Value for period')
+            if self.clear_movement:
+                return _('Initial Credit/Depreciation Value for period')
+            else:
+                return _('Depreciation Value for period')
         elif name == 'end':
-            return _('Depreciated Value on End of year')
+            if self.clear_movement:
+                return _('Debit/Depreciation End of year')
+            else:
+                return _('Depreciation End of year')
         elif name == 'residual':
-            return _('Residual Value')
+            if self.clear_movement:
+                return _('Credit/Residual')
+            else:
+                return _('Residual')
         elif name == 'unknown':
             return _('Unknown')
         elif name == 'total1':
@@ -163,94 +194,171 @@ class ReportAccountAccAsset(models.TransientModel):
     @api.multi
     def compute_data_for_report(self):
         self.ensure_one()
+        # self._prepare_asset_base()
+        # self._inject_depreciation_detail(include_old=True)
         self._inject_depreciation_detail()
         self._inject_depreciation_group()
+        self._inject_depreciation_account()
+
+    # def _prepare_asset_base(self):
+    #     query_inject_depreciation = \
+    #         """INSERT INTO report_account_acc_asset_detail
+    # (report_id, create_uid, create_date, company_id, asset_id)
+    # (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
+    # FROM account_asset acc
+    # WHERE acc.type = 'normal' AND acc.active = TRUE)"""
+    #     query_inject_depreciation_params = (
+    #         self.id, self.env.uid, self.company_id.id,
+    #     )
+    #     _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+    #     self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+    #
+    #     query_inject_depreciation = \
+    #         """INSERT INTO report_account_acc_asset_group
+    # (report_id, create_uid, create_date, company_id, asset_id)
+    # (SELECT %s AS report_id, %s AS create_uid, NOW() AS create_date, %s AS company_id, acc.id
+    # FROM account_asset acc
+    # WHERE acc.type = 'normal' AND acc.active = TRUE)"""
+    #     query_inject_depreciation_params = (
+    #         self.id, self.env.uid, self.company_id.id,
+    #     )
+    #     _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+    #     self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
     def _inject_depreciation_detail(self):
         # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
         period = """ AND aml.date >= %s AND aml.date <= %s """
-        if self.include_old:
-            period = """ AND aml.date <= %s """
-
+        # if self.include_old:
+        #     period = """ AND aml.date <= %s """
         query_inject_depreciation = \
-"""INSERT INTO report_account_acc_asset_detail (
+"""WITH detail_report as
+(SELECT
+    asset_id,
+    account_id,
+    sum(initail_debit) as initail_debit,
+    sum(initail_credit) as initail_credit,
+    sum(initail_balance) as initail_balance,
+    sum(initail_amount_currency) as initail_amount_currency,
+    sum(debit) as debit,
+    sum(credit) as credit,
+    sum(balance) as balance,
+    sum(amount_currency) as amount_currency
+    FROM (SELECT
+            aml.asset_id as asset_id,
+            aml.account_id as account_id,
+            SUM(COALESCE(aml.debit, 0.0)) as initail_debit,
+            SUM(COALESCE(aml.credit, 0.0)) as initail_credit,
+            SUM(COALESCE(aml.balance, 0.0)) as initail_balance,
+            SUM(COALESCE(aml.amount_currency, 0.0)) as initail_amount_currency,
+            0.0 as debit,
+            0.0 as credit,
+            0.0 as balance,
+            0.0 as amount_currency
+        FROM
+            account_move_line aml
+        LEFT JOIN
+            account_account aa
+                on (aa.id = aml.account_id)
+        LEFT JOIN
+            res_currency currency
+                on (currency.id = aml.currency_id)
+        LEFT JOIN
+            account_asset as aass
+                on aml.asset_id = aass.id
+        WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aass.active AND aml.date < %s
+        GROUP BY aml.company_id, aml.asset_id, aml.account_id
+        UNION ALL
+            SELECT
+                aml.asset_id as asset_id,
+                aml.account_id as account_id,
+                0.0 as initail_debit,
+                0.0 as initail_credit,
+                0.0 as initail_balance,
+                0.0 as initail_amount_currency,
+                SUM(COALESCE(aml.debit, 0.0)) as debit,
+                SUM(COALESCE(aml.credit, 0.0)) as credit,
+                SUM(COALESCE(aml.balance, 0.0)) as balance,
+                SUM(COALESCE(aml.amount_currency, 0.0)) as amount_currency
+            FROM
+                account_move_line aml
+            LEFT JOIN
+                account_account aa
+                    on (aa.id = aml.account_id)
+            LEFT JOIN
+                res_currency currency
+                    on (currency.id = aml.currency_id)
+            LEFT JOIN
+                account_asset as aass
+                    on aml.asset_id = aass.id
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aass.active AND aml.date >= %s AND aml.date <= %s
+            GROUP BY aml.company_id, aml.asset_id, aml.account_id
+        ORDER BY asset_id, account_id) as det
+    GROUP BY asset_id, account_id
+    ORDER BY asset_id)
+INSERT INTO report_account_acc_asset_detail as rd (
                 create_uid,
                 create_date,
                 report_id,
                 asset_id,
                 account_id,
+                initail_debit,
+                initail_credit,
+                initail_balance,
+                initail_amount_currency,
                 debit,
                 credit,
                 balance,
                 amount_currency,
-                currency_id,
-                company_id
-            )
+                company_id)
             SELECT
                 %s as create_uid,
                 NOW() as create_date,
                 %s as report_id,
-                aml.asset_id as asset_id,
-                aml.account_id as account_id,
-                SUM(COALESCE(aml.debit, 0.0)) as debit,
-                SUM(COALESCE(aml.credit, 0.0)) as credit,
-                SUM(COALESCE(aml.balance, 0.0)) as balance,
-                SUM(COALESCE(aml.amount_currency, 0.0)) as amount_currency,
-                aml.currency_id as currency_id,
-                aml.company_id as company_id
-            FROM
-                account_move_line aml
-            LEFT JOIN
-                account_account aa
-                    on (aa.id = aml.account_id)
-            LEFT JOIN
-                res_currency currency
-                    on (currency.id = aml.currency_id)
-            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL""" + period + \
-            """GROUP BY aml.company_id, aml.asset_id, aml.account_id, aml.currency_id"""
-
-        query_inject_depreciation_params = (
-                    self.env.uid, self.id, self.company_id.id, self.date_from, self.date_to,
-                    )
-        if self.include_old:
-            query_inject_depreciation_params = (
-                self.env.uid, self.id, self.company_id.id, self.date_to,
-            )
-
+                detail_report.asset_id,
+                detail_report.account_id,
+                detail_report.initail_debit,
+                detail_report.initail_credit,
+                detail_report.initail_balance,
+                detail_report.initail_amount_currency,
+                detail_report.debit,
+                detail_report.credit,
+                detail_report.balance,
+                detail_report.amount_currency,
+                %s as company_id
+            FROM detail_report"""
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        _logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        query_inject_depreciation_params = (
+            self.company_id.id, self.date_from, self.company_id.id, self.date_from, self.date_to, self.env.uid, self.id,
+            self.company_id.id,
+        )
+        # if self.include_old:
+        #     query_inject_depreciation_params = (
+        #         self.company_id.id, self.date_from, self.company_id.id, self.date_to, self.env.uid, self.id,
+        #         self.company_id.id,
+        #     )
+        _logger.info("SQL AFTER DETAIL %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+
         for line in self.asset_detail_ids:
             line.threshold = line.asset_id.profile_id.method_time == 'number' and line.asset_id.profile_id.method_number == 1
 
     def _inject_depreciation_group(self):
         # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
-        period = """ AND aml.date >= %s AND aml.date <= %s """
-        if self.include_old:
-            period = """ AND aml.date <= %s """
         query_inject_depreciation = \
 """INSERT INTO report_account_acc_asset_group (
                 create_uid,
                 create_date,
                 report_id,
+                category_account_id,
                 asset_id,
-                debit,
-                credit,
-                balance,
-                amount_currency,
-                currency_id,
                 company_id
             )
             SELECT
                 %s as create_uid,
                 NOW() as create_date,
                 %s as report_id,
+                pc.value_reference as category_account_id,
                 aml.asset_id as asset_id,
-                SUM(COALESCE(aml.debit, 0.0)) as debit,
-                SUM(COALESCE(aml.credit, 0.0)) as credit,
-                SUM(COALESCE(aml.balance, 0.0)) as balance,
-                SUM(COALESCE(aml.amount_currency, 0.0)) as amount_currency,
-                aml.currency_id as currency_id,
                 aml.company_id as company_id
             FROM
                 account_move_line aml
@@ -258,29 +366,141 @@ class ReportAccountAccAsset(models.TransientModel):
                 account_account aa
                     on (aa.id = aml.account_id)
             LEFT JOIN
+                account_asset as aass
+                    on aml.asset_id = aass.id
+			LEFT JOIN
+                product_product pp
+                    on (pp.id = aass.product_id)
+            LEFT JOIN
+                product_template pt
+                    on (pt.id = pp.product_tmpl_id)
+            LEFT JOIN
+                (SELECT split_part(res_id, ',', 2)::integer as res_id, split_part(value_reference, ',', 2)::integer as value_reference FROM ir_property WHERE name = 'property_stock_valuation_account_id' and split_part(res_id, ',', 1) = 'product.category' and split_part(value_reference, ',', 1) = 'account.account' and company_id = %s) as pc
+                    on pc.res_id = pt.categ_id
+            LEFT JOIN
                 res_currency currency
                     on (currency.id = aml.currency_id)
-            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL""" + period + \
-            """GROUP BY aml.company_id, aml.asset_id, aml.currency_id"""
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aass.active AND aml.date <= %s GROUP BY aml.company_id, category_account_id, aml.asset_id"""
+        # query_inject_depreciation_params = (
+        #             self.env.uid, self.id, self.company_id.id, self.company_id.id, self.date_from, self.date_to,
+        #             )
         query_inject_depreciation_params = (
-                    self.env.uid, self.id, self.company_id.id, self.date_from, self.date_to,
-                    )
-        if self.include_old:
-            query_inject_depreciation_params = (
-                self.env.uid, self.id, self.company_id.id, self.date_to,
-            )
+            self.env.uid, self.id, self.company_id.id, self.company_id.id, self.date_to,
+        )
 
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        #_logger.info("SQL AFTER %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        _logger.info("SQL AFTER GROUP %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_group_ids:
+            line.threshold = line.asset_id.profile_id.method_time == 'number' and line.asset_id.profile_id.method_number == 1
+            # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
+            # if self.threshold:
+            #     line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id and not r.threshold)
+            # else:
             line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id)
-            if self.threshold:
-                line.child_ids = self.asset_detail_ids.filtered(lambda r: r.asset_id == line.asset_id and not r.threshold)
-            line.debit = sum([x.debit for x in line.child_ids])
-            line.credit = sum([x.credit for x in line.child_ids])
-            # line.balance = sum([x.balance for x in line.child_ids])
-            line.amount_currency = sum([x.amount_currency for x in line.child_ids])
+            # line.acc_child_ids = self.asset_account_ids.filtered(lambda r: r.category_account_id == line.category_account_id)
+            initail_debit = initail_credit = initail_amount_currency = debit = credit = amount_currency = 0.0
+            for x in line.child_ids:
+                initail_debit += x.initail_debit
+                initail_credit += x.initail_credit
+                initail_amount_currency += x.initail_amount_currency
+                debit += x.debit
+                credit += x.credit
+                amount_currency += x.amount_currency
+            line.initail_debit = initail_debit
+            line.initail_credit = initail_credit
+            line.initail_amount_currency = initail_amount_currency
+
+            line.debit = debit
+            line.credit = credit
+            line.amount_currency = amount_currency
+
+            line.depreciation_base = line.asset_id.depreciation_base
+            line.fy_depreciation_base = line.asset_id.with_context(
+                dict(self._context, force_date=fields.Date.from_string(self.date_from))).fy_depreciation_base
+            line.depreciation_begin = line.asset_id.with_context(
+                dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_begin_depreciated
+            # line.depreciation_period =
+            line.depreciation_end = line.asset_id.with_context(
+                dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_depreciated
+            line.residual = line.asset_id.with_context(
+                dict(self._context, force_date=fields.Date.from_string(self.date_from))).value_residual
+
+        # for line in self.asset_account_ids:
+        #     depreciation_base = fy_depreciation_base = depreciation_begin = depreciation_end = residual = 0.0
+        #     for x in self.asset_group_ids.filtered(lambda r: r.category_account_id == line.category_account_id):
+        #         depreciation_base += x.depreciation_base
+        #         fy_depreciation_base += x.fy_depreciation_base
+        #         depreciation_begin += x.depreciation_begin
+        #         depreciation_end += depreciation_end
+        #         residual += residual
+        #     line.depreciation_base = depreciation_base
+        #     line.fy_depreciation_base = fy_depreciation_base
+        #     line.depreciation_begin = depreciation_begin
+        #     line.depreciation_end = depreciation_end
+        #     line.residual = residual
+
+
+    def _inject_depreciation_account(self):
+        query_inject_depreciation = \
+"""INSERT INTO report_account_acc_asset_account (
+                create_uid,
+                create_date,
+                report_id,
+                category_account_id,
+                company_id
+            )
+            SELECT
+                %s as create_uid,
+                NOW() as create_date,
+                %s as report_id,
+                pc.value_reference as category_account_id,
+                aml.company_id as company_id
+            FROM
+                account_move_line aml
+            LEFT JOIN
+                account_account aa
+                    on (aa.id = aml.account_id)
+            LEFT JOIN
+                account_asset as aass
+                    on aml.asset_id = aass.id
+			LEFT JOIN
+                product_product pp
+                    on (pp.id = aass.product_id)
+            LEFT JOIN
+                product_template pt
+                    on (pt.id = pp.product_tmpl_id)
+            LEFT JOIN
+                (SELECT split_part(res_id, ',', 2)::integer as res_id, split_part(value_reference, ',', 2)::integer as value_reference FROM ir_property WHERE name = 'property_stock_valuation_account_id' and split_part(res_id, ',', 1) = 'product.category' and split_part(value_reference, ',', 1) = 'account.account' and company_id = %s) as pc
+                    on pc.res_id = pt.categ_id
+            LEFT JOIN
+                res_currency currency
+                    on (currency.id = aml.currency_id)
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aass.active AND aml.date <= %s GROUP BY aml.company_id, category_account_id"""
+        # query_inject_depreciation_params = (
+        #             self.env.uid, self.id, self.company_id.id, self.company_id.id, self.date_from, self.date_to,
+        #             )
+        query_inject_depreciation_params = (
+            self.env.uid, self.id, self.company_id.id, self.company_id.id, self.date_to,
+        )
+
+        _logger.info("SQL AFTER GROUP %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
+
+        for line in self.asset_account_ids:
+            line.group_child_ids = self.asset_group_ids.filtered(lambda r: r.category_account_id == line.category_account_id)
+            depreciation_base = fy_depreciation_base = depreciation_begin = depreciation_end = residual = 0.0
+            for x in self.asset_group_ids.filtered(lambda r: r.category_account_id == line.category_account_id):
+                depreciation_base += x.depreciation_base
+                fy_depreciation_base += x.fy_depreciation_base
+                depreciation_begin += x.depreciation_begin
+                depreciation_end += x.depreciation_end
+                residual += x.residual
+            line.depreciation_base = depreciation_base
+            line.fy_depreciation_base = fy_depreciation_base
+            line.depreciation_begin = depreciation_begin
+            line.depreciation_end = depreciation_end
+            line.residual = residual
 
 
 class ReportAccountAccAssetDetail(models.TransientModel):
@@ -336,6 +556,17 @@ class ReportAccountAccAssetDetail(models.TransientModel):
     #     comodel_name='account.tax'
     # )
     threshold = fields.Boolean()
+
+    initail_debit = fields.Float(digits=(16, 2))
+    initail_credit = fields.Float(digits=(16, 2))
+    initail_balance = fields.Monetary(
+        compute='_store_initail_balance',
+        store=True,
+        currency_field='company_currency_id',
+        help="Technical field holding the debit - credit in order to open meaningful graph views from reports"
+    )
+    initail_amount_currency = fields.Float(digits=(16, 2))
+
     debit = fields.Float(digits=(16, 2))
     credit = fields.Float(digits=(16, 2))
     balance = fields.Monetary(
@@ -349,6 +580,11 @@ class ReportAccountAccAssetDetail(models.TransientModel):
         comodel_name='res.currency',
         string='Currency'
     )
+
+    @api.depends('initail_debit', 'initail_credit')
+    def _store_initail_balance(self):
+        for line in self:
+            line.balance = line.initail_debit - line.initail_credit
 
     @api.depends('debit', 'credit')
     def _store_balance(self):
@@ -369,6 +605,12 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         comodel_name='account.asset',
         string='Asset',
     )
+    report_group_id = fields.Many2one(
+        comodel_name='report_account_acc_asset_account',
+        string='Parent Asset Report',
+        ondelete='cascade',
+        index=True)
+    threshold = fields.Boolean()
     child_ids = fields.One2many(
         comodel_name='report_account_acc_asset_detail',
         inverse_name='report_group_id',
@@ -387,6 +629,10 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         comodel_name='account.account',
         string='Account'
     )
+    category_account_id = fields.Many2one(
+        comodel_name='account.account',
+        string='Category Account'
+    )
     debit = fields.Float(digits=(16, 2))
     credit = fields.Float(digits=(16, 2))
     balance = fields.Monetary(
@@ -396,12 +642,68 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         help="Technical field holding the debit - credit in order to open meaningful graph views from reports"
     )
     amount_currency = fields.Float(digits=(16, 2))
+
+    initail_debit = fields.Float(digits=(16, 2))
+    initail_credit = fields.Float(digits=(16, 2))
+    initail_balance = fields.Monetary(
+        compute='_store_initail__balance',
+        store=True,
+        currency_field='company_currency_id',
+        help="Technical field holding the debit - credit in order to open meaningful graph views from reports"
+    )
+    initail_amount_currency = fields.Float(digits=(16, 2))
+
     currency_id = fields.Many2one(
         comodel_name='res.currency',
         string='Currency'
     )
 
+    depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
+    depreciation_begin = fields.Float(digits=(16, 2))
+    depreciation_period = fields.Float(digits=(16, 2))
+    depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
+
+    @api.depends('initail_debit', 'initail_credit')
+    def _store_initail__balance(self):
+        for line in self:
+            line.initail_balance = line.initail_debit - line.initail_credit
+
     @api.depends('debit', 'credit')
     def _store_balance(self):
         for line in self:
             line.balance = line.debit - line.credit
+
+
+class ReportAccountAccAssetAccount(models.TransientModel):
+    _name = 'report_account_acc_asset_account'
+    _inherit = 'account_financial_report_abstract'
+
+    # Filters fields, used for data computation
+    report_id = fields.Many2one(
+        comodel_name='report_account_acc_asset',
+        ondelete='cascade',
+        index=True)
+    category_account_id = fields.Many2one(
+        comodel_name='account.account',
+        string='Category Account'
+    )
+    group_child_ids = fields.One2many(
+        comodel_name='report_account_acc_asset_group',
+        inverse_name='report_group_id',
+        string='Report Account Details'
+    )
+    depreciation_base = fields.Float(digits=(16, 2))
+    fy_depreciation_base = fields.Float(digits=(16, 2))
+    depreciation_begin = fields.Float(digits=(16, 2))
+    depreciation_period = fields.Float(digits=(16, 2))
+    depreciation_end = fields.Float(digits=(16, 2))
+    residual = fields.Float(digits=(16, 2))
+    fy_residual = fields.Float(digits=(16, 2))
+
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        string='Company'
+    )

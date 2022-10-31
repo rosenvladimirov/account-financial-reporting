@@ -114,31 +114,44 @@ class AbstractReportXslx(models.AbstractModel):
         )
         self.format_percent_bold_italic.set_num_format('#,##0.00%')
 
-    def _set_column_width(self):
+    def _set_column_width(self, index=0):
         """Set width for all defined columns.
         Columns are defined with `_get_report_columns` method.
         """
-        for position, column in self.columns.items():
+
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
+        for position, column in columns.items():
             self.sheet.set_column(position, position, column['width'])
 
-    def _write_report_title(self, title):
+    def _write_report_title(self, title, index=0):
         """Write report title on current line using all defined columns width.
         Columns are defined with `_get_report_columns` method.
         """
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
         self.sheet.merge_range(
-            self.row_pos, 0, self.row_pos, len(self.columns) - 1,
+            self.row_pos, 0, self.row_pos, len(columns) - 1,
             title, self.format_bold
         )
         self.row_pos += 3
 
-    def _write_report_footer(self, footer):
+    def _write_report_footer(self, footer, index=0):
         """Write report footer .
         Columns are defined with `_get_report_columns` method.
         """
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
         if footer:
             self.row_pos += 1
             self.sheet.merge_range(
-                self.row_pos, 0, self.row_pos, len(self.columns) - 1,
+                self.row_pos, 0, self.row_pos, len(columns) - 1,
                 footer, self.format_left
             )
             self.row_pos += 1
@@ -166,35 +179,51 @@ class AbstractReportXslx(models.AbstractModel):
             self.row_pos += 1
         self.row_pos += 2
 
-    def write_array_title(self, title):
+    def write_array_title(self, title, index=0):
         """Write array title on current line using all defined columns width.
         Columns are defined with `_get_report_columns` method.
         """
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
         self.sheet.merge_range(
-            self.row_pos, 0, self.row_pos, len(self.columns) - 1,
+            self.row_pos, 0, self.row_pos, len(columns) - 1,
             title, self.format_bold
         )
         self.row_pos += 1
 
-    def write_array_header(self):
+    def write_array_header(self, index=0):
         """Write array header on current line using all defined columns name.
         Columns are defined with `_get_report_columns` method.
         """
-        for col_pos, column in self.columns.items():
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
+        for col_pos, column in columns.items():
             self.sheet.write(self.row_pos, col_pos, column['header'],
                              self.format_header_center)
         self.row_pos += 1
 
-    def write_line(self, line_object, res_id=False):
+    def write_line(self, line_object, res_id=False, index=0):
         """Write a line on current line using all defined columns field name.
         Columns are defined with `_get_report_columns` method.
         """
-        for col_pos, column in self.columns.items():
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
+
+        for col_pos, column in columns.items():
             if column['field'] not in line_object._fields:
                 continue
             if column.get('alt_col'):
                 col_pos = column['alt_col']
-            value = getattr(line_object, column['field'])
+            if column.get('separator'):
+                value = ''
+            else:
+                value = getattr(line_object, column['field'])
             cell_type = column.get('type', 'string')
             lang_line_object = False
             if column['field'] == 'partner':
@@ -214,7 +243,7 @@ class AbstractReportXslx(models.AbstractModel):
                 else:
                     value = value.name
                 self.sheet.write_string(
-                    self.row_pos, col_pos, value or '', self.format_right)
+                    self.row_pos, col_pos, value or '', self.format_left)
             elif cell_type == 'string':
                 if res_id and lang_line_object:
                     value_name = \
@@ -228,7 +257,7 @@ class AbstractReportXslx(models.AbstractModel):
                     self.sheet.write_string(self.row_pos, col_pos, value or '',
                                             self.format_bold)
                 else:
-                    self.sheet.write_string(self.row_pos, col_pos, value or '')
+                    self.sheet.write_string(self.row_pos, col_pos, value or '', self.format_left)
             elif cell_type == 'amount':
                 if hasattr(line_object, 'account_group_id') and \
                         line_object.account_group_id:
@@ -246,15 +275,18 @@ class AbstractReportXslx(models.AbstractModel):
                     )
         self.row_pos += 1
 
-    def write_initial_balance(self, my_object, label):
+    def write_initial_balance(self, my_object, label, index=0):
         """Write a specific initial balance line on current line
         using defined columns field_initial_balance name.
-
         Columns are defined with `_get_report_columns` method.
         """
         col_pos_label = self._get_col_pos_initial_balance_label()
         self.sheet.write(self.row_pos, col_pos_label, label, self.format_right)
-        for col_pos, column in self.columns.items():
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
+        for col_pos, column in columns.items():
             if column.get('field_initial_balance'):
                 value = getattr(my_object, column['field_initial_balance'])
                 cell_type = column.get('type', 'string')
@@ -284,13 +316,17 @@ class AbstractReportXslx(models.AbstractModel):
                         )
         self.row_pos += 1
 
-    def write_ending_balance(self, my_object, name, label):
+    def write_ending_balance(self, my_object, name, label, index=0):
         """Write a specific ending balance line on current line
         using defined columns field_final_balance name.
 
         Columns are defined with `_get_report_columns` method.
         """
-        for i in range(0, len(self.columns)):
+        if isinstance(self.columns, list):
+            pages = self.columns[index]
+        else:
+            columns = self.columns
+        for i in range(0, len(columns)):
             self.sheet.write(self.row_pos, i, '', self.format_header_right)
         row_count_name = self._get_col_count_final_balance_name()
         col_pos_label = self._get_col_pos_final_balance_label()
@@ -300,7 +336,7 @@ class AbstractReportXslx(models.AbstractModel):
         )
         self.sheet.write(self.row_pos, col_pos_label, label,
                          self.format_header_right)
-        for col_pos, column in self.columns.items():
+        for col_pos, column in columns.items():
             if column.get('field_final_balance'):
                 value = getattr(my_object, column['field_final_balance'])
                 cell_type = column.get('type', 'string')
@@ -335,7 +371,7 @@ class AbstractReportXslx(models.AbstractModel):
                         )
         self.row_pos += 1
 
-    def write_subtotal_ending_balance(self, my_object, sum_cell):
+    def write_subtotal_ending_balance(self, my_object, sum_cell, index=0):
         """Write a specific ending balance line on current line
         using defined columns field_final_balance name.
 
@@ -344,7 +380,11 @@ class AbstractReportXslx(models.AbstractModel):
         # for i in range(0, len(self.columns)):
         #     self.sheet.write(self.row_pos, i, '', self.format_header_right)
         # _logger.info("SUM %s" % sum_cell)
-        for col_pos, column in self.columns.items():
+        if isinstance(self.columns, list):
+            columns = self.columns[index]
+        else:
+            columns = self.columns
+        for col_pos, column in columns.items():
             if column.get('field_sum'):
                 value = sum_cell[column['field_sum']]
                 cell_type = column.get('type_sum')

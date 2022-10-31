@@ -4,7 +4,7 @@
   border: 0;
   margin-top: 10px;
 }
-page[size="A4"] {
+@page[size="A4"] {
   background: white;
   width: 21cm;
   height: 29.7cm;
@@ -13,7 +13,7 @@ page[size="A4"] {
   margin-bottom: 0.5cm;
   box-shadow: 0 0 0.5cm rgba(0, 0, 0, 0.5);
 }
-page[size="A4_landscape"] {
+@page[size="A4_landscape"] {
   background: white;
   width: 29.7cm;
   height: 21cm;
@@ -206,10 +206,11 @@ page[size="A4_landscape"] {
   padding-bottom: 10px;
 }
 .o_account_financial_reports_page {
-  padding-top: 10px;
-  width: 90%;
-  margin-right: auto;
-  margin-left: auto;
+    padding-top: 10px;
+    width: 90%;
+    margin-right: auto;
+    margin-left: auto;
+    background: white !important;
 }
 @media print {
   body {

@@ -45,9 +45,13 @@
                                 <td/>
                                 <td class="text-right" style="width: 5%;">
                                     <span t-field="account_group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <br t-if="not o.clear_movement"/>
+                                    <span t-esc="account_group.initail_debit - account_group.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}' t-if="not o.clear_movement"/>
                                 </td>
                                 <td class="text-right" style="width: 5%;">
                                     <span t-field="account_group.fy_depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    <br t-if="not o.clear_movement"/>
+                                    <span t-esc="account_group.debit - account_group.credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}' t-if="not o.clear_movement"/>
                                 </td>
                                 <td class="text-right" style="width: 5%;">
                                     <span t-field="account_group.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -62,7 +66,7 @@
                                     <span t-field="account_group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                 </td>
                             </tr>
-                            <t t-foreach="account_group.group_child_ids.sorted(lambda r: '%s' % r.category_account_id.code and r.category_account_id.code or '').filtered(lambda r: o.threshold and not r.threshold or True)" t-as="group">
+                            <t t-foreach="account_group.group_child_ids.sorted(lambda r: '%s-%s' % (r.category_account_id.code and r.category_account_id.code or '', r.asset_id.parent_id and r.asset_id.parent_id or '')).filtered(lambda r: o.threshold and not r.threshold or True)" t-as="group">
                                 <tr t-if="group.asset_id and group_asset != group.asset_id.id">
                                     <t t-set="group_asset" t-value="group.asset_id.id"/>
                                     <td style="width: 5%;">
@@ -74,6 +78,8 @@
                                            class="o_account_financial_reports_web_action"
                                            t-att-style="style">
                                             <t t-raw="group.asset_id.name"/></a>
+                                            <br t-if="group.asset_id.parent_id"/>
+                                            <span t-if="group.asset_id.parent_id" t-field="group.asset_id.parent_id"/>
                                     </td>
                                     <td class="text-left" style="width: 5%;">
                                         <span t-esc="group.asset_id.date_start"/>
@@ -99,7 +105,7 @@
                                         <span t-field="group.residual" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     </td>
                                 </tr>
-                                <t t-if="o.clear_movement">
+                                <t t-if="not o.clear_movement">
                                     <t t-foreach="group.child_ids" t-as="detail">
                                         <tr>
                                             <td style="width: 5%; border-top: none;"/>
@@ -173,6 +179,7 @@
                                 <tr>
                                     <th class="text-center" style="vertical-align:top; width: 3%;"><span t-esc="o.get_names('counter')"/></th>
                                     <th class="text-center" style="vertical-align:top; width: 22%;"><span t-esc="o.get_names('description')"/></th>
+                                    <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('enter')"/></th>
                                     <th class="text-center" style="vertical-align:top; width: 25%;"><span t-esc="o.get_names('base')"/></th>
                                     <th class="text-center" style="vertical-align:top; width: 25%;"><span t-esc="o.get_names('base_fy')"/></th>
                                     <th class="text-center" style="vertical-align:top; width: 5%;"><span t-esc="o.get_names('begin')"/></th>
@@ -194,6 +201,7 @@
                                                t-att-style="style">
                                                 <t t-raw="account_group.category_account_id.display_name"/></a>
                                         </td>
+                                        <td/>
                                         <td class="text-right" style="width: 5%;">
                                             <span t-field="account_group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
@@ -225,9 +233,19 @@
                                                    class="o_account_financial_reports_web_action"
                                                    t-att-style="style">
                                                     <t t-raw="group.asset_id.name"/></a>
+                                                <br t-if="group.asset_id.parent_id"/>
+                                                <span t-if="group.asset_id.parent_id" t-field="group.asset_id.parent_id"/>
+                                            </td>
+                                            <td class="text-left" style="width: 5%;">
+                                                <span t-esc="group.asset_id.date_start"/>
+                                                <br/>
+                                                <span t-esc="group.asset_id.date_buy"/>
                                             </td>
                                             <td class="text-right" style="width: 5%;">
                                                 <span t-field="group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-right" style="width: 5%;">
+                                               <span t-field="group.fy_depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                             </td>
                                             <td class="text-right" style="width: 5%;">
                                                 <span t-field="group.depreciation_begin" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -243,7 +261,7 @@
                                             </td>
             <!--                                <td/>-->
                                         </tr>
-                                        <t t-if="o.clear_movement">
+                                        <t t-if="not o.clear_movement">
                                             <tr>
                                                 <td style="width: 5%;"/>
                                                 <td/>

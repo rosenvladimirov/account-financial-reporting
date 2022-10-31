@@ -9,6 +9,31 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
+class AccountAsset(models.Model):
+    _inherit = 'account.asset'
+
+    account_id = fields.Many2one('account.account', string='Account name', compute='_compute_account_id', store=True)
+
+    @api.multi
+    def _compute_account_id(self):
+        for asset in self:
+            if asset.product_id:
+                accounts = asset.product_id.product_tmpl_id._get_product_accounts()
+                if accounts:
+                    asset.account_id = accounts['stock_valuation']
+
+    @api.onchange('product_id', 'categ_id', 'profile_id')
+    @api.depends('account_id')
+    def onchange_product_id(self):
+        if self.profile_id:
+            self.account_id = self.profile_id.account_asset_id
+        if self.product_id and not self.account_id:
+            accounts = self.product_id.product_tmpl_id._get_product_accounts()
+            # _logger.info("ACCOUNTS %s" % accounts)
+            if accounts:
+                self.account_id = accounts['stock_valuation']
+
+
 class ReportAccountAccAsset(models.TransientModel):
     _name = 'report_account_acc_asset'
     _inherit = 'account_financial_report_abstract'
@@ -71,14 +96,16 @@ class ReportAccountAccAsset(models.TransientModel):
         self.ensure_one()
         context = dict(self.env.context)
         action = False
-        asset_report_model = self
+        # asset_report_model = self
+        asset_report_model = self.env['report_account_acc_asset'].browse(context.get('active_id'))
+
         if report_type == 'qweb-pdf':
             action = self._get_default_qweb(report_sub_type)
         elif report_type == 'xlsx':
             action = self._get_default_xlsx()
-
+        _logger.info("RES %s:%s:%s" % (asset_report_model, self._context, action))
         if action:
-            return action.sudo().with_context(context, active_model=asset_report_model).report_action(asset_report_model.ids)
+            return action.sudo().with_context(context, active_model=asset_report_model._name).report_action(asset_report_model.ids)
         return super(ReportAccountAccAsset, self).sudo().print_report(report_type=report_type, report_sub_type=report_sub_type)
 
     def _get_html(self):
@@ -340,7 +367,7 @@ INSERT INTO report_account_acc_asset_detail as rd (
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
         for line in self.asset_detail_ids:
-            line.threshold = line.asset_id.profile_id.method_time == 'number' and line.asset_id.profile_id.method_number == 1
+            line.threshold = line.asset_id.profile_id.method_time == 'number' and line.asset_id.profile_id.method_number == 1 or False
 
     def _inject_depreciation_group(self):
         # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
@@ -380,7 +407,8 @@ INSERT INTO report_account_acc_asset_detail as rd (
             LEFT JOIN
                 res_currency currency
                     on (currency.id = aml.currency_id)
-            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aass.active AND aml.date <= %s GROUP BY aml.company_id, category_account_id, aml.asset_id"""
+            WHERE aml.company_id = %s AND aml.asset_id IS NOT NULL AND aass.active AND aml.date <= %s
+            GROUP BY aml.company_id, category_account_id, aml.asset_id"""
         # query_inject_depreciation_params = (
         #             self.env.uid, self.id, self.company_id.id, self.company_id.id, self.date_from, self.date_to,
         #             )
@@ -389,9 +417,11 @@ INSERT INTO report_account_acc_asset_detail as rd (
         )
 
         # _logger.info("SQL BEFORE %s" % query_inject_depreciation)
-        _logger.info("SQL AFTER GROUP %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        # _logger.info("SQL AFTER GROUP %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
         for line in self.asset_group_ids:
+            # check for accounts and fix from in movement
+
             line.threshold = line.asset_id.profile_id.method_time == 'number' and line.asset_id.profile_id.method_number == 1
             # date_range = pd.date_range(self.date_from, self.date_to, freq='M')
             # if self.threshold:
@@ -484,23 +514,38 @@ INSERT INTO report_account_acc_asset_detail as rd (
             self.env.uid, self.id, self.company_id.id, self.company_id.id, self.date_to,
         )
 
-        _logger.info("SQL AFTER GROUP %s" % (query_inject_depreciation % query_inject_depreciation_params))
+        # _logger.info("SQL AFTER GROUP %s" % (query_inject_depreciation % query_inject_depreciation_params))
         self.env.cr.execute(query_inject_depreciation, query_inject_depreciation_params)
 
         for line in self.asset_account_ids:
-            line.group_child_ids = self.asset_group_ids.filtered(lambda r: r.category_account_id == line.category_account_id)
-            depreciation_base = fy_depreciation_base = depreciation_begin = depreciation_end = residual = 0.0
+            line.group_child_ids = self.asset_group_ids.\
+                filtered(lambda r: r.category_account_id == line.category_account_id)
+            depreciation_base = fy_depreciation_base = 0.0
+            depreciation_begin = depreciation_end = 0.0
+            residual = fy_residual = 0.0
+            debit = credit = initail_debit = initail_credit = 0.0
             for x in self.asset_group_ids.filtered(lambda r: r.category_account_id == line.category_account_id):
                 depreciation_base += x.depreciation_base
-                fy_depreciation_base += x.fy_depreciation_base
+                line.fy_depreciation_base += x.fy_depreciation_base
                 depreciation_begin += x.depreciation_begin
                 depreciation_end += x.depreciation_end
                 residual += x.residual
+                fy_residual += x.fy_residual
+
+                initail_debit += x.initail_debit
+                initail_credit += x.initail_credit
+                debit += x.debit
+                credit += x.credit
+
             line.depreciation_base = depreciation_base
             line.fy_depreciation_base = fy_depreciation_base
             line.depreciation_begin = depreciation_begin
             line.depreciation_end = depreciation_end
             line.residual = residual
+            line.initail_debit = initail_debit
+            line.initail_credit = initail_credit
+            line.debit = debit
+            line.credit = credit
 
 
 class ReportAccountAccAssetDetail(models.TransientModel):
@@ -627,7 +672,7 @@ class ReportAccountAccAssetGroup(models.TransientModel):
     )
     account_id = fields.Many2one(
         comodel_name='account.account',
-        string='Account'
+        string='Asset account'
     )
     category_account_id = fields.Many2one(
         comodel_name='account.account',
@@ -686,6 +731,10 @@ class ReportAccountAccAssetAccount(models.TransientModel):
         comodel_name='report_account_acc_asset',
         ondelete='cascade',
         index=True)
+    account_id = fields.Many2one(
+        comodel_name='account.account',
+        string='Asset Account'
+    )
     category_account_id = fields.Many2one(
         comodel_name='account.account',
         string='Category Account'
@@ -702,6 +751,11 @@ class ReportAccountAccAssetAccount(models.TransientModel):
     depreciation_end = fields.Float(digits=(16, 2))
     residual = fields.Float(digits=(16, 2))
     fy_residual = fields.Float(digits=(16, 2))
+
+    initail_debit = fields.Float(digits=(16, 2))
+    initail_credit = fields.Float(digits=(16, 2))
+    debit = fields.Float(digits=(16, 2))
+    credit = fields.Float(digits=(16, 2))
 
     company_id = fields.Many2one(
         comodel_name='res.company',

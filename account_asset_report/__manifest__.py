@@ -18,6 +18,7 @@
         'report/template/account_asset_report_template.xml',
         'report/template/account_acc_asset_report_template.xml',
         'report/reports.xml',
+        'views/account_asset.xml',
         'views/report_account_asset.xml',
         'views/report_template.xml',
         'wizard/account_asset_wizard_view.xml',

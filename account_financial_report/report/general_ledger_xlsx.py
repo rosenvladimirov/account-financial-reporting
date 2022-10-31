@@ -133,39 +133,11 @@ class GeneralLedgerXslx(models.AbstractModel):
                     self.write_initial_balance(account)
 
                     # Display account move lines
-                    for line in account.move_line_ids:
-                        res_id = line.move_line_id.partner_id and line.move_line_id.partner_id.id or False
-                        self.write_line(line, res_id=res_id)
+                    self.write_move_lines(account)
 
                 else:
                     # For each partner
-                    for partner in account.partner_ids:
-                        # Write partner title
-                        res_id = partner.partner_id and partner.partner_id.id or False
-                        name = False
-                        if res_id:
-                            name = self.env['ir.translation']._get_ids("%s,%s" % ('res.partner', 'name'), 'model',
-                                                        self.env.user.lang, [res_id])[res_id]
-                        if not name:
-                            name = partner.partner_id.name
-                        self.write_array_title(name)
-
-                        # Display array header for move lines
-                        # self.write_array_header()
-
-                        # Display initial balance line for partner
-                        self.write_initial_balance(partner)
-
-                        # Display account move lines
-                        for line in partner.move_line_ids:
-                            res_id = line.move_line_id.partner_id and line.move_line_id.partner_id.id or False
-                            self.write_line(line, res_id=res_id)
-
-                        # Display ending balance line for partner
-                        self.write_ending_balance(partner)
-
-                        # Line break
-                        self.row_pos += 1
+                    self.write_partners(account)
 
                 # Display ending balance line for account
                 self.write_ending_balance(account)
@@ -202,3 +174,37 @@ class GeneralLedgerXslx(models.AbstractModel):
         super(GeneralLedgerXslx, self).write_ending_balance(
             my_object, name, label
         )
+
+    def write_move_lines(self, my_object):
+        for line in my_object.move_line_ids:
+            res_id = line.move_line_id.partner_id and line.move_line_id.partner_id.id or False
+            self.write_line(line, res_id=res_id)
+
+    def write_partners(self, my_object):
+        for partner in my_object.partner_ids:
+            # Write partner title
+            res_id = partner.partner_id and partner.partner_id.id or False
+            name = False
+            if res_id:
+                name = self.env['ir.translation']._get_ids("%s,%s" % ('res.partner', 'name'), 'model',
+                                                           self.env.user.lang, [res_id])[res_id]
+            if not name:
+                name = partner.partner_id.name
+            self.write_array_title(name)
+
+            # Display array header for move lines
+            # self.write_array_header()
+
+            # Display initial balance line for partner
+            self.write_initial_balance(partner)
+
+            # Display account move lines
+            for line in partner.move_line_ids:
+                res_id = line.move_line_id.partner_id and line.move_line_id.partner_id.id or False
+                self.write_line(line, res_id=res_id)
+
+            # Display ending balance line for partner
+            self.write_ending_balance(partner)
+
+            # Line break
+            self.row_pos += 1

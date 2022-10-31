@@ -114,8 +114,8 @@ class ReportAccountAsset(models.TransientModel):
             action = self._get_default_xlsx()
 
         if action:
-            return action.sudo().with_context(context, active_model=asset_report_model).report_action(
-                asset_report_model)
+            return action.sudo().with_context(context, active_model=asset_report_model._name).report_action(
+                asset_report_model.ids)
         return super(ReportAccountAsset, self).sudo().print_report(report_type=report_type,
                                                                    report_sub_type=report_sub_type)
 

@@ -299,7 +299,15 @@ class GeneralLedgerReportCompute(models.TransientModel):
             self._compute_analytic_tags()
 
         # Refresh cache because all data are computed with SQL requests
+        self.env['report_general_ledger_move_line'].invalidate_cache()
+        self.env['report_general_ledger_partner'].invalidate_cache()
+        self.env['report_general_ledger_account'].invalidate_cache()
         self.invalidate_cache()
+
+        # for account in self.account_ids:
+        #     move_line = self.env['report_general_ledger_move_line'].search([('report_account_id', '=', account.id)])
+        #     partner = self.env['report_general_ledger_partner'].search([('report_account_id', '=', account.id)])
+        #     _logger.info("LINES %s(%s):%s(%s)" % (account.move_line_ids, move_line, account.partner_ids, partner))
 
     def __get_account_sub_subquery_sum_amounts(self):
         return """

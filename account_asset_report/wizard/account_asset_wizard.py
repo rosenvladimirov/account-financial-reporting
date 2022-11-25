@@ -24,8 +24,10 @@ class AccountAssetReportWizard(models.TransientModel):
     date_from = fields.Date('Start Date', required=True)
     date_to = fields.Date('End Date', required=True)
     type_source = fields.Selection([
-            ('asset', 'Base on asset'),
-            ('account', 'Base on account movies'),
+        ('asset', 'Asset files'),
+        ('account', 'Account movies'),
+        ('close', 'Leaves/Close by asset files'),
+        ('leave', 'Leaves by account moves'),
         ],
         string='Source',
         default='asset',
@@ -74,6 +76,10 @@ class AccountAssetReportWizard(models.TransientModel):
     )
     group_periods = fields.Boolean(
         string='Group periods',
+    )
+    group_assets = fields.Boolean(
+        string='Group Asset by view',
+        default=True,
     )
 
     @api.onchange('company_id')
@@ -182,9 +188,9 @@ class AccountAssetReportWizard(models.TransientModel):
             'compare': self.compare,
             'threshold': self.threshold,
             'include_old': self.include_old,
-            'clear_movement': self.clear_movement,
             'base_type': self.base_type,
             'group_periods': self.group_periods,
+            'group_assets': self.group_assets,
         }
 
     def _prepare_account_acc_asset_report(self):
@@ -201,6 +207,7 @@ class AccountAssetReportWizard(models.TransientModel):
             'clear_movement': self.clear_movement,
             'base_type': self.base_type,
             'group_periods': self.group_periods,
+            'group_assets': self.group_assets,
         }
 
     def _export(self, report_type):

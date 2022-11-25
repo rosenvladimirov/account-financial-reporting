@@ -46,7 +46,7 @@
                                 <td class="text-right" style="width: 5%;">
                                     <span t-field="account_group.depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                     <br t-if="not o.clear_movement"/>
-                                    <span t-esc="account_group.initail_debit - account_group.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}' t-if="not o.clear_movement"/>
+                                    <span t-esc="account_group.initial_debit - account_group.initial_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}' t-if="not o.clear_movement"/>
                                 </td>
                                 <td class="text-right" style="width: 5%;">
                                     <span t-field="account_group.fy_depreciation_base" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -118,10 +118,10 @@
                                                     <t t-raw="'[%s] %s' % (detail.account_id.code, detail.account_id.name)"/></a>
                                             </td>
                                             <td class="text-right" style="width: 5%; border-top: none;">
-                                                <span t-field="detail.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                <span t-field="detail.initial_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                             </td>
                                             <td class="text-right" style="width: 5%; border-top: none;">
-                                                <span t-field="detail.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                <span t-field="detail.initial_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                             </td>
                                             <td class="text-right" style="width: 5%; border-top: none;">
                                                 <span t-field="detail.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -134,10 +134,10 @@
                                     <tr>
                                         <td colspan="5" style="border-top: none;"/>
                                         <td class="text-right" style="width: 5%;">
-                                            <span t-field="group.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            <span t-field="group.initial_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                         <td class="text-right" style="width: 5%;">
-                                            <span t-field="group.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                            <span t-field="group.initial_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                         </td>
                                         <td class="text-right" style="width: 5%;">
                                             <span t-field="group.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -268,10 +268,10 @@
                                                 <td/>
                                                 <td/>
                                                 <td class="text-right" style="width: 5%;">
-                                                    <span t-field="group.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    <span t-field="group.initial_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                                 </td>
                                                 <td class="text-right" style="width: 5%;">
-                                                    <span t-field="group.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                    <span t-field="group.initial_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                                 </td>
                                                 <td class="text-right" style="width: 5%;">
                                                     <span t-field="group.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
@@ -295,10 +295,10 @@
                                                             <t t-raw="'[%s] %s' % (detail.account_id.code, detail.account_id.name)"/></a>
                                                     </td>
                                                     <td class="text-right" style="width: 5%;">
-                                                        <span t-field="detail.initail_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                        <span t-field="detail.initial_debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                                     </td>
                                                     <td class="text-right" style="width: 5%;">
-                                                        <span t-field="detail.initail_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                                        <span t-field="detail.initial_credit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
                                                     </td>
                                                     <td class="text-right" style="width: 5%;">
                                                         <span t-field="detail.debit" t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>

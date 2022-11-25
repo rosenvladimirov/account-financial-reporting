@@ -14,15 +14,19 @@
                     <field name="date_range_id" domain="[('company_id', '=', company_id), ('type_id.fiscal_year', '=', use_year)]"/>
                     <field name="date_from"/>
                     <field name="date_to"/>
-                    <field name="include_old" attrs="{'invisible': [('type_source', '=', 'asset')]}"/>
-                    <field name="clear_movement" attrs="{'invisible': [('type_source', '=', 'asset')]}"/>
                     <field name="type_source"/>
+                    <field name="base_type" widget="radio" class="oe_edit_only" options="{'horizontal': true}" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
                 </group>
                 <group name="filters">
+                    <field name="include_old" attrs="{'invisible': [('type_source', '=', 'asset')]}"/>
+                    <field name="clear_movement" attrs="{'invisible': [('type_source', '=', 'asset')]}"/>
+                    <field name="group_periods"/>
+                    <field name="group_assets"/>
                     <field name="use_year"/>
-                    <field name="compare" attrs="{'invisible': ['|', '|', ('type_source', '=', 'account'), ('base_type', '=', 'profile'), ('type_report', '=', 'boot')]}"/>
                     <field name="threshold"/>
-                    <field name="base_type" widget="radio" class="oe_edit_only" options="{'horizontal': true}" attrs="{'invisible': [('type_source', '=', 'account')]}"/>
+                    <field name="compare" attrs="{'invisible': ['|', '|', ('type_source', '=', 'account'), ('base_type', '=', 'profile'), ('type_report', '=', 'boot')]}"/>
+                </group>
+                <group colspan="2">
                     <field name="type_report" widget="radio" attrs="{'invisible': ['|', ('type_source', '=', 'account'), ('base_type', '!=', 'asset')]}"/>
                     <field name="type_group" widget="radio" attrs="{'invisible': ['|', ('type_source', '=', 'account'), ('base_type', '!=', 'profile')]}"/>
                 </group>

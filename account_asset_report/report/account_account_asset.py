@@ -545,6 +545,14 @@ class ReportAccountAccAsset(models.TransientModel):
                 line.threshold = line.asset_id.profile_id.method_time == 'number'\
                                  and line.asset_id.profile_id.method_number == 1 and not line.asset_id.parent_id
                 line.depreciation_base = line.asset_id.depreciation_base
+                line.date_buy = line.asset_id.date_buy
+                line.date_remove = line.asset_id.date_remove
+                line.date_start = line.asset_id.date_start
+
+                if date_from <= line.asset_id.date_buy <= date_to:
+                    line.fy_enter_base = line.asset_id.depreciation_base
+                if line.asset_id.date_remove and date_from <= line.asset_id.date_remove <= date_to:
+                    line.fy_exit_base = line.asset_id.depreciation_base
                 line.fy_depreciation_base = line.asset_id.with_context(
                     dict(self._context, force_date=fields.Date.from_string(date_from))).fy_depreciation_base
                 line.depreciation_begin = line.asset_id.with_context(
@@ -595,6 +603,10 @@ class ReportAccountAccAsset(models.TransientModel):
                 for inx, x in enumerate(line.child_ids):
                     if inx == 0:
                         line.depreciation_base = x.depreciation_base
+                        if date_from <= line.asset_id.date_buy <= date_to:
+                            line.fy_enter_base = x.depreciation_base
+                        if line.asset_id.date_remove and date_from <= line.asset_id.date_remove <= date_to:
+                            line.fy_exit_base = x.depreciation_base
                         line.depreciation_begin = x.depreciation_begin
                         line.fy_depreciation_base = x.fy_depreciation_base
                         line.depreciation_period = x.depreciation_period
@@ -634,6 +646,8 @@ class ReportAccountAccAsset(models.TransientModel):
 
                 for x in self.asset_group_ids.filtered(lambda r: r.category_account_id == line.category_account_id):
                     line.depreciation_base += x.depreciation_base
+                    line.fy_enter_base += x.fy_enter_base
+                    line.fy_exit_base += x.fy_exit_base
                     line.depreciation_begin += x.depreciation_begin
                     line.fy_depreciation_base += x.fy_depreciation_base
                     line.depreciation_period += x.depreciation_period
@@ -685,6 +699,8 @@ class ReportAccountAccAssetDetail(models.TransientModel):
     )
     # For asset information
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_enter_base = fields.Float(digits=(16, 2))
+    fy_exit_base = fields.Float(digits=(16, 2))
     fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -693,7 +709,9 @@ class ReportAccountAccAssetDetail(models.TransientModel):
     fy_period = fields.Integer(string='Fiscal period')
     fy_residual = fields.Float(digits=(16, 2))
     threshold = fields.Boolean()
-
+    date_buy = fields.Date('Buy date')
+    date_remove = fields.Date('Remove date')
+    date_start = fields.Date('Date depreciation start')
     # for account data information
     initial_debit = fields.Float(digits=(16, 2))
     initial_credit = fields.Float(digits=(16, 2))
@@ -820,6 +838,8 @@ class ReportAccountAccAssetGroup(models.TransientModel):
         string='Currency'
     )
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_enter_base = fields.Float(digits=(16, 2))
+    fy_exit_base = fields.Float(digits=(16, 2))
     fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))
@@ -866,6 +886,8 @@ class ReportAccountAccAssetAccount(models.TransientModel):
         string='Report Account Details'
     )
     depreciation_base = fields.Float(digits=(16, 2))
+    fy_enter_base = fields.Float(digits=(16, 2))
+    fy_exit_base = fields.Float(digits=(16, 2))
     fy_depreciation_base = fields.Float(digits=(16, 2))
     depreciation_begin = fields.Float(digits=(16, 2))
     depreciation_period = fields.Float(digits=(16, 2))

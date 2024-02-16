@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tax_forms_tree" model="ir.ui.view">
+        <field name="name">tax.forms.tree</field>
+        <field name="model">tax.forms</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <tree string="Tax Forms">
+                <field name='sequence' widget='handle'/>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="line_tag_ids" widget="many2many_tags" readonly="1" optional="show"/>
+                <field name="account_forms" optional="hide"/>
+                <field name="file_name" optional="hide"/>
+                <field name="active" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="company_id" groups="!base.group_multi_company" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_tax_forms_form" model="ir.ui.view">
+        <field name="name">tax.forms.form</field>
+        <field name="model">tax.forms</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Tax Form">
+                <field name="company_id" invisible="1"/>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Form XXX"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="account_forms"/>
+                        </group>
+                        <group>
+                            <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                            <field name="country_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="information" string="Generic">
+                            <group>
+                                <group string="Form Information">
+                                    <field name="code"/>
+                                    <field name="prefix"/>
+                                </group>
+                                <group string="File data">
+                                    <field name="file_name"/>
+                                    <field name="file_ext"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="tag_lines" string="Taf lines">
+                            <field name="line_tag_ids" nolabel="1" widget="many2many"
+                                   context="{'default_account_forms': account_forms, 'default_company_id': company_id, 'default_country_id': country_id}">
+                                <tree string="Account tags" editable="bottom">
+                                    <field name="display_name"/>
+                                    <field name="name" optional="hide"/>
+                                    <field name="code" optional="hide"/>
+                                    <field name="applicability" optional="hide"/>
+                                    <field name="country_id" invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="tax_forms_view_kanban" model="ir.ui.view">
+        <field name="name">tax.forms.kanban</field>
+        <field name="model">tax.forms</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_content oe_kanban_global_click">
+                            <div class="row">
+                                <div class="col-6">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="float-end"><field name="code"/></span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_tax_forms_search" model="ir.ui.view">
+        <field name="name">tax.forms.search</field>
+        <field name="model">tax.forms</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <search string="Search Tax Form">
+                <field name="name" string="Form" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Tax form type" name="accountforms" domain="" context="{'group_by':'account_forms'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_tax_forms_form" model="ir.actions.act_window">
+        <field name="name">Tax Forms</field>
+        <field name="res_model">tax.forms</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_tax_forms_tree')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('tax_forms_view_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_tax_forms_form')})]"/>
+        <field name="help" type="html">
+          <p class="o_view_nocontent_smiling_face">
+            Add a tax form
+          </p><p>
+            A Tax form is used to prepare reports for Tax audit
+          </p>
+        </field>
+    </record>
+</odoo>

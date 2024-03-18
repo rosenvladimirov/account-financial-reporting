@@ -150,10 +150,10 @@ class AccountFormBaseReport(models.Model):
     def _query(self, date_to, date_from=False, form_id=False, date_range_fm_id=False):
         with_ = self._with(form_id)
         return f"""
-            {"WITH" + with_ + "(" if with_ else ""}
+        {"WITH" + with_ + "(" if with_ else ""}
             {self._with_select(date_to, date_from=date_from, form_id=form_id, date_range_fm_id=date_range_fm_id) if with_ else ""}
             {")" if with_ else ""}
-            SELECT {self._select(date_to, date_from=date_from, form_id=form_id, date_range_fm_id=date_range_fm_id)}
+        SELECT {self._select(date_to, date_from=date_from, form_id=form_id, date_range_fm_id=date_range_fm_id)}
             FROM {self._from(form_id=form_id)}
             WHERE {self._where(date_to, date_from=date_from, form_id=form_id, date_range_fm_id=date_range_fm_id)}
             GROUP BY {self._group_by(date_to, date_from=date_from, form_id=form_id, date_range_fm_id=date_range_fm_id)}

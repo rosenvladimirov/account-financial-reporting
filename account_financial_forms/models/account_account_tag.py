@@ -23,9 +23,26 @@ class AccountAccountTag(models.Model):
     def _compute_display_name(self):
         for record in self:
             company_name = ""
+            code = record.name
+            if record.name:
+                code = ''.join(filter(str.isdigit, record.name))
+            if record.code:
+                code = ''.join(filter(str.isdigit, record.code))
             if record.form_id:
                 company_name = f" in {record.form_id.company_id.name}"
-            record.display_name = f"[{record.country_id.code}]{record.code}{company_name}"
+            record.display_name = (f"[{record.tax_negate and '-' or ''}{code}]"
+                                   f" {company_name}-{record.country_id.code}")
+
+    def name_get(self):
+        res = []
+        for record in self:
+            code = record.name
+            if record.name:
+                code = ''.join(filter(str.isdigit, record.name))
+            if record.code:
+                code = ''.join(filter(str.isdigit, record.code))
+            res.append((record.id, f"{record.tax_negate and '-' or ''}{code}"))
+        return res
 
     @api.onchange('name')
     @api.depends('form_id')
